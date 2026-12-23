@@ -1,0 +1,24 @@
+<?php
+
+/**
+ * @file
+ * Test provider that needs no external services.
+ */
+
+/**
+ * Implements hook_visualizations_info().
+ */
+function visualizations_test_visualizations_info(): array {
+  $items = [];
+  if (\Drupal::state()->get('visualizations_test.approved', TRUE)) {
+    $items['sample'] = ['label' => 'Mountain trails', 'configuration' => []];
+  }
+  return [
+    'system_powered_by_block' => [
+      'label' => 'Trail maps',
+      'items' => $items,
+      'tags' => ['visualizations_test:catalog'],
+      'settings' => 'system.site_information_settings',
+    ],
+  ];
+}

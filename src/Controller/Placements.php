@@ -1,0 +1,150 @@
+<?php
+
+namespace Drupal\visualizations\Controller;
+
+use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Database\Connection;
+use Drupal\Core\Database\Query\PagerSelectExtender;
+use Drupal\Core\Url;
+use Drupal\layout_builder\SectionListInterface;
+use Drupal\node\NodeInterface;
+use Drupal\visualizations\Catalog;
+use Drupal\visualizations\Form\Filters;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\Request;
+
+/**
+ * Reports registered blocks in current node layout overrides.
+ */
+class Placements extends ControllerBase {
+
+  /**
+   * Constructs the report.
+   */
+  final public function __construct(
+    protected readonly Connection $database,
+    private readonly Catalog $catalog,
+  ) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): static {
+    return new static($container->get('database'), $container->get('visualizations.catalog'));
+  }
+
+  /**
+   * Limits candidate retrieval before loading and verifying actual sections.
+   */
+  public function build(Request $request): array {
+    $types = [];
+    foreach ($this->catalog->providers() as $id => $provider) {
+      $types[$provider['block']] = (string) $provider['label'];
+    }
+    natcasesort($types);
+    $build['#cache']['max-age'] = 0;
+    $build['scope'] = ['#plain_text' => $this->t('Find visualization blocks in custom layouts on individual pages. Shared layout defaults and media references are excluded.')];
+    $build['filters'] = $this->formBuilder()->getForm(new Filters($types));
+    $table = 'node__layout_builder__layout';
+    if (!$types || !$this->database->schema()->tableExists($table)) {
+      $build['empty'] = ['#markup' => $this->t('<p>No visualization layouts yet. Check the Library for available providers.</p>')];
+      return $build;
+    }
+    $type = $request->query->get('type', '');
+    if (isset($types[$type])) {
+      $types = [$type => $types[$type]];
+    }
+    $nodes = $this->database->select('node_field_data', 'content');
+    $nodes->addTag('node_access')->addMetaData('base_table', 'node_field_data');
+    $nodes->innerJoin($table, 'layouts', 'layouts.entity_id = content.nid AND layouts.revision_id = content.vid');
+    $nodes->condition('layouts.deleted', 0)->condition('content.default_langcode', 1);
+    $title = trim($request->query->get('title', ''));
+    if ($title !== '') {
+      $nodes->condition('content.title', '%' . $this->database->escapeLike($title) . '%', 'LIKE');
+    }
+
+    // Section blobs contain binary data. Use byte searches to avoid truncation
+    // at embedded NULs and literal matches to avoid LIKE wildcard expansion.
+    $condition = $nodes->orConditionGroup();
+    $expression = match ($this->database->driver()) {
+      'pgsql' => "position(convert_to(%s, 'UTF8') in layouts.layout_builder__layout_section)",
+      'sqlite' => 'instr(CAST(layouts.layout_builder__layout_section AS BLOB), CAST(%s AS BLOB))',
+      default => 'LOCATE(%s, layouts.layout_builder__layout_section)',
+    };
+    foreach (array_keys($types) as $index => $id) {
+      $placeholder = ':block' . $index;
+      $condition->where(sprintf($expression, $placeholder) . ' > 0', [$placeholder => serialize($id)]);
+    }
+    $nodes->condition($condition)->distinct()->fields('content', ['nid'])->orderBy('content.nid', 'DESC');
+    /** @var \Drupal\Core\Database\Query\PagerSelectExtender $pager */
+    $pager = $nodes->extend(PagerSelectExtender::class);
+    $pager->limit(25);
+    return $build + $this->rows($pager->execute()->fetchCol(), $types);
+  }
+
+  /**
+   * Checks page access and exposes only registered component labels.
+   */
+  protected function rows(array $ids, array $types = []): array {
+    $header = ['title' => $this->t('Page')];
+    if ($types) {
+      $header['type'] = $this->t('Visualization type');
+    }
+    $header['status'] = $this->t('Status');
+    $header['actions'] = $this->t('Operations');
+    $table = [
+      '#type' => 'table',
+      '#header' => $header,
+      '#empty' => $this->t('No visible pages match these filters. Try another title or visualization type.'),
+    ];
+    foreach ($this->entityTypeManager()->getStorage('node')->loadMultiple($ids) as $node) {
+      if (!$node->access('view')) {
+        continue;
+      }
+      $row = ['title' => $node->toLink()->toRenderable()];
+      if ($types) {
+        $layout = $node->hasField('layout_builder__layout') ? $node->get('layout_builder__layout') : NULL;
+        if (!$layout instanceof SectionListInterface) {
+          continue;
+        }
+        $labels = [];
+        foreach ($layout->getSections() as $section) {
+          foreach ($section->getComponents() as $component) {
+            $plugin = $component->getPluginId();
+            if (isset($types[$plugin])) {
+              $labels[$plugin] = $types[$plugin];
+            }
+          }
+        }
+        if (!$labels) {
+          continue;
+        }
+        $row['type'] = ['#plain_text' => implode(', ', $labels)];
+      }
+      $row['status'] = ['#plain_text' => $node->isPublished() ? $this->t('Published') : $this->t('Unpublished')];
+      $links = array_filter($this->operations($node), static fn(array $link) => $link['url']->access());
+      $row['actions'] = ['#type' => 'operations', '#links' => $links];
+      $table[$node->id()] = $row;
+    }
+    return [
+      '#cache' => ['max-age' => 0],
+      'pages' => $table,
+      'pager' => ['#type' => 'pager'],
+    ];
+  }
+
+  /**
+   * Provides actions for each page before checking route access.
+   */
+  protected function operations(NodeInterface $node): array {
+    $links['edit'] = ['title' => $this->t('Edit'), 'url' => $node->toUrl('edit-form')];
+    if ($node->hasField('layout_builder__layout')) {
+      $links['layout'] = [
+        'title' => $this->t('Layout'),
+        'url' => Url::fromRoute('layout_builder.overrides.node.view', ['node' => $node->id()]),
+      ];
+    }
+    return $links;
+  }
+
+}

@@ -1,0 +1,14 @@
+{
+    "name": "drupal/visualizations",
+    "description": "Manage reusable visualizations in Media and locate their blocks in Layout Builder.",
+    "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://www.drupal.org/project/visualizations",
+    "authors": [
+        {"name": "Jeremy Michael Cerda", "homepage": "https://www.drupal.org/u/jmcerda"},
+        {"name": "Wilkes & Liberty, LLC", "homepage": "https://wilkesliberty.com"}
+    ],
+    "require": {
+        "drupal/core": "^10.3 || ^11"
+    }
+}

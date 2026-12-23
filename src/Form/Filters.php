@@ -1,0 +1,67 @@
+<?php
+
+namespace Drupal\visualizations\Form;
+
+use Drupal\Core\Form\FormBase;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+
+/**
+ * Keeps report searches bookmarkable and starts new searches on page one.
+ */
+final class Filters extends FormBase {
+
+  /**
+   * Constructs the form with the installed providers.
+   */
+  public function __construct(protected array $types = []) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getFormId(): string {
+    return 'visualizations_filters';
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function buildForm(array $form, FormStateInterface $form_state): array {
+    $query = $this->getRequest()->query;
+    $form['#attributes']['class'][] = 'form--inline';
+    $form['title'] = [
+      '#type' => 'search',
+      '#title' => $this->t('Page title'),
+      '#size' => 28,
+      '#default_value' => $query->get('title', ''),
+    ];
+    $form['type'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Visualization type'),
+      '#options' => $this->types,
+      '#empty_option' => $this->t('All types'),
+      '#default_value' => $query->get('type', ''),
+    ];
+    $form['actions'] = ['#type' => 'actions'];
+    $form['actions']['apply'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('Filter'),
+    ];
+    $form['actions']['clear'] = [
+      '#type' => 'link',
+      '#title' => $this->t('Reset'),
+      '#url' => Url::fromRoute('visualizations.placements'),
+    ];
+    return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $query['title'] = trim($form_state->getValue('title'));
+    $query['type'] = $form_state->getValue('type');
+    $form_state->setRedirect('visualizations.placements', [], ['query' => array_filter($query, static fn($value) => $value !== '')]);
+  }
+
+}

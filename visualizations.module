@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * @file
+ * Connects the optional ArcGIS block to the visualization library.
+ */
+
+/**
+ * Implements hook_visualizations_info().
+ */
+function visualizations_visualizations_info(): array {
+  if (!\Drupal::moduleHandler()->moduleExists('arcgis')) {
+    return [];
+  }
+  $config = \Drupal::config('arcgis.settings');
+  $provider = [
+    'settings' => 'arcgis.settings',
+    'tags' => $config->getCacheTags(),
+    'items' => [],
+  ];
+  // Derive the library from current approvals so it never needs a second sync.
+  foreach ($config->get('catalog') ?? [] as $id => $item) {
+    $provider['items'][$id] = [
+      'label' => $item['name'] . ' (' . substr($id, -6) . ')',
+      'configuration' => ['portal_id' => $id],
+    ];
+  }
+  return ['arcgis_item' => $provider];
+}

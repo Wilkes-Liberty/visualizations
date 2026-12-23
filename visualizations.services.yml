@@ -1,0 +1,4 @@
+services:
+  visualizations.catalog:
+    class: Drupal\visualizations\Catalog
+    arguments: ['@module_handler', '@plugin.manager.block', '@current_user']

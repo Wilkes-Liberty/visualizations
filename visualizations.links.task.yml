@@ -1,0 +1,11 @@
+visualizations.placements:
+  title: 'Placements'
+  route_name: visualizations.placements
+  base_route: visualizations.placements
+  weight: -10
+
+visualizations.library:
+  title: 'Library'
+  route_name: visualizations.library
+  base_route: visualizations.placements
+  weight: -5

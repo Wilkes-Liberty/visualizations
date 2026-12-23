@@ -1,0 +1,109 @@
+<?php
+
+namespace Drupal\Tests\visualizations\Functional;
+
+use Drupal\Core\Cache\Cache;
+use Drupal\layout_builder\Entity\LayoutBuilderEntityViewDisplay;
+use Drupal\layout_builder\Section;
+use Drupal\layout_builder\SectionComponent;
+use Drupal\media\Entity\Media;
+use Drupal\Tests\BrowserTestBase;
+use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
+
+/**
+ * Exercises the library, report, Media workflow and approval withdrawal.
+ *
+ * @group visualizations
+ */
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+final class LibraryTest extends BrowserTestBase {
+
+  use MediaTypeCreationTrait;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['block', 'visualizations', 'visualizations_test'];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected $defaultTheme = 'stark';
+
+  /**
+   * Checks report permissions and filters on real layout overrides.
+   */
+  public function testInventory(): void {
+    $this->drupalPlaceBlock('system_main_block');
+    $this->drupalCreateContentType(['type' => 'story']);
+    LayoutBuilderEntityViewDisplay::load('node.story.default')->enableLayoutBuilder()->setOverridable()->save();
+    $section = new Section('layout_onecol');
+    $section->appendComponent(new SectionComponent($this->container->get('uuid')->generate(), 'content', [
+      'id' => 'system_powered_by_block',
+    ]));
+    foreach ([1, 0] as $published) {
+      $this->drupalCreateNode([
+        'type' => 'story',
+        'title' => $published ? 'Trail guide' : 'Private itinerary',
+        'status' => $published,
+        'layout_builder__layout' => [['section' => $section]],
+      ]);
+    }
+    $path = 'admin/content/visualizations';
+    $assert = $this->assertSession();
+    $this->drupalGet($path);
+    $assert->statusCodeEquals(403);
+    $this->drupalGet($path . '/library');
+    $assert->statusCodeEquals(403);
+    $this->drupalLogin($this->drupalCreateUser(['access content', 'access visualization reports']));
+    $this->drupalGet($path . '/library');
+    $assert->pageTextContains('Mountain trails');
+    $assert->linkNotExists('Manage Trail maps');
+    $this->clickLink('Find Trail maps placements');
+    $assert->linkExists('Trail guide');
+    $assert->pageTextNotContains('Private itinerary');
+    $assert->linkNotExists('Edit');
+    $this->submitForm(['title' => 'River'], 'Filter');
+    $assert->linkNotExists('Trail guide');
+    $this->clickLink('Reset');
+    $assert->linkExists('Trail guide');
+  }
+
+  /**
+   * Checks editor selection, rendering and the fallback on revocation.
+   */
+  public function testMedia(): void {
+    $this->drupalPlaceBlock('system_main_block');
+    $type = $this->createMediaType('visualization', ['id' => 'chart', 'label' => 'Chart']);
+    $source = $type->getSource();
+    $field = $source->getConfiguration()['source_field'];
+    $display = $this->container->get('entity_display.repository')->getViewDisplay('media', 'chart', 'default');
+    $source->prepareViewDisplay($type, $display);
+    $display->save();
+    $this->drupalLogin($this->drupalCreateUser(['create media', 'view media', 'access content']));
+    $this->drupalGet('media/add/chart');
+    $prefix = $field . '[0]';
+    $this->submitForm([
+      'name[0][value]' => 'Summer map',
+      $prefix . '[value]' => 'system_powered_by_block/sample',
+      $prefix . '[alternative]' => 'The north trail is closed.',
+      $prefix . '[loading]' => 'request',
+    ], 'Save');
+    $media = Media::load(1);
+    $this->assertNotNull($media, $this->getSession()->getPage()->getText());
+    $this->assertSame('request', $media->get($field)->getValue()[0]['loading']);
+    $view = fn() => $this->container->get('entity_type.manager')->getViewBuilder('media')->view($media);
+    $build = $view();
+    $renderer = $this->container->get('renderer');
+    $this->assertStringContainsString('Powered by', (string) $renderer->renderRoot($build));
+    $this->container->get('state')->set('visualizations_test.approved', FALSE);
+    Cache::invalidateTags(['visualizations_test:catalog']);
+    $build = $view();
+    $this->assertStringContainsString('The north trail is closed.', (string) $renderer->renderRoot($build));
+    $media->get($field)->first()->set('alternative', '<strong>Markup</strong>');
+    $this->assertGreaterThan(0, $media->validate()->count());
+    $catalog = $this->container->get('visualizations.catalog');
+    $this->assertArrayNotHasKey('viewer', $catalog->render('system_main_block/sample', 'Text', 'inherit'));
+  }
+
+}

@@ -1,0 +1,4 @@
+name: Visualization test provider
+type: module
+package: Testing
+core_version_requirement: ^10.3 || ^11

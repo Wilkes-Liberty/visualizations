@@ -1,0 +1,5 @@
+visualizations.placements:
+  title: 'Visualizations'
+  description: 'Browse approved items and find pages using visualization blocks.'
+  route_name: visualizations.placements
+  parent: system.admin_content

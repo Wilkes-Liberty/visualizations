@@ -1,0 +1,15 @@
+visualizations.placements:
+  path: '/admin/content/visualizations'
+  defaults:
+    _controller: '\Drupal\visualizations\Controller\Placements::build'
+    _title: 'Visualizations'
+  requirements:
+    _permission: 'access visualization reports'
+
+visualizations.library:
+  path: '/admin/content/visualizations/library'
+  defaults:
+    _controller: '\Drupal\visualizations\Controller\Library::build'
+    _title: 'Visualization library'
+  requirements:
+    _permission: 'access visualization reports'

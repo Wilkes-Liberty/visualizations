@@ -1,0 +1,13 @@
+parameters:
+  level: 5
+  paths:
+    - src
+    - tests
+    - visualizations.module
+  ignoreErrors:
+    # Drupal 10 runs PHPUnit 9, which predates the process isolation attribute.
+    -
+      identifier: attribute.notFound
+      message: '#PHPUnit.*RunTestsInSeparateProcesses#'
+      path: tests/src/Functional/LibraryTest.php
+      reportUnmatched: false

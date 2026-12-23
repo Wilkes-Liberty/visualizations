@@ -1,0 +1,17 @@
+media.source.visualization:
+  type: media.source.field_aware
+  label: 'Visualization source settings'
+
+field.value.visualization:
+  type: mapping
+  label: 'Visualization'
+  mapping:
+    value:
+      type: string
+      label: 'Library reference'
+    alternative:
+      type: text
+      label: 'Text alternative'
+    loading:
+      type: string
+      label: 'Loading preference'
