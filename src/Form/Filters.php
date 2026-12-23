@@ -7,7 +7,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 
 /**
- * Keeps report searches bookmarkable and starts new searches on page one.
+ * Keeps filters in the URL and starts new searches on page one.
  */
 final class Filters extends FormBase {
 
