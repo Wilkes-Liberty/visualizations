@@ -4,6 +4,13 @@ I use Visualizations to give editors a library of approved items, a reusable
 Media source and a report of blocks placed in individual page layouts.
 Providers supply the viewer. No external SDK loads on the report or library.
 
+## Browsing placements
+
+Open Content → Visualizations. Enter part of a page title or choose a type
+and select Filter. Reset clears both filters. On a narrow screen, tab to
+the pages table and use the left and right arrow keys to reach additional
+columns. Tab again to follow links or open the operations menu.
+
 ## Set up a provider
 
 1. Enable Visualizations. Drupal enables Media, Node and Layout Builder.

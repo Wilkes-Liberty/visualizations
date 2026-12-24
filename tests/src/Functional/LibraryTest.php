@@ -60,6 +60,10 @@ final class LibraryTest extends BrowserTestBase {
     $assert->pageTextContains('Mountain trails');
     $assert->linkNotExists('Manage Trail maps');
     $this->clickLink('Find Trail maps placements');
+    // At high zoom the results table must be reachable without a mouse.
+    $assert->elementExists('css', '[role="region"][tabindex="0"][aria-label="Pages with visualizations"] table');
+    $assert->pageTextContains('Enter part of a page title.');
+    $assert->pageTextContains('Choose one type to narrow the list.');
     $assert->linkExists('Trail guide');
     $assert->pageTextNotContains('Private itinerary');
     $assert->linkNotExists('Edit');
