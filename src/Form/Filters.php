@@ -32,12 +32,14 @@ final class Filters extends FormBase {
     $form['title'] = [
       '#type' => 'search',
       '#title' => $this->t('Page title'),
+      '#description' => $this->t('Enter part of a page title. Leave this blank to include every matching page.'),
       '#size' => 28,
       '#default_value' => $query->get('title', ''),
     ];
     $form['type'] = [
       '#type' => 'select',
       '#title' => $this->t('Visualization type'),
+      '#description' => $this->t('Choose one type to narrow the list. Select All types to include every provider.'),
       '#options' => $this->types,
       '#empty_option' => $this->t('All types'),
       '#default_value' => $query->get('type', ''),
