@@ -128,7 +128,17 @@ class Placements extends ControllerBase {
     }
     return [
       '#cache' => ['max-age' => 0],
-      'pages' => $table,
+      'pages' => [
+        '#type' => 'container',
+        '#attributes' => [
+          'class' => ['visualizations-table-scroll'],
+          'role' => 'region',
+          'aria-label' => $this->t('Pages with visualizations'),
+          'tabindex' => 0,
+        ],
+        '#attached' => ['library' => ['visualizations/admin_table']],
+        'table' => $table,
+      ],
       'pager' => ['#type' => 'pager'],
     ];
   }

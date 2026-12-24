@@ -1,0 +1,4 @@
+admin_table:
+  css:
+    component:
+      css/admin-table.css: {}

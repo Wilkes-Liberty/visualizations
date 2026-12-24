@@ -1,0 +1,20 @@
+/* Keep row actions reachable at high zoom without widening the page. */
+.visualizations-table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+}
+
+.visualizations-table-scroll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Leave enough room for labels and operations in translated tables. */
+.visualizations-table-scroll table {
+  min-inline-size: 38rem;
+}
+
+.visualizations-table-scroll .button {
+  white-space: normal;
+}
