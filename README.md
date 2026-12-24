@@ -4,6 +4,12 @@ I use Visualizations to give editors a library of approved items, a reusable
 Media source and a report of blocks placed in individual page layouts.
 Providers supply the viewer. No external SDK loads on the report or library.
 
+## Site builder walkthrough
+
+With core Help enabled, open **Help → Setting up a visualization library**
+(`/admin/help/topic/visualizations.setup`). The walkthrough explains setup,
+access and verification. The instructions below also work without Help.
+
 ## Browsing placements
 
 Open Content → Visualizations. Enter part of a page title or choose a type

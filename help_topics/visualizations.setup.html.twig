@@ -1,0 +1,23 @@
+---
+label: 'Setting up a visualization library'
+top_level: true
+---
+{% set destination %}{% trans %}Visualization library{% endtrans %}{% endset %}
+<p>{% trans %}Open each step as you work. Use the link below the steps to check your setup if you have access.{% endtrans %}</p>
+<details open>
+  <summary>{% trans %}1. Connect a provider{% endtrans %}</summary>
+  <p>{% trans %}Enable a compatible provider and approve an item. Open the library below. If it is empty, check the provider settings and your access.{% endtrans %}</p>
+</details>
+<details>
+  <summary>{% trans %}2. Choose how to reuse content{% endtrans %}</summary>
+  <p>{% trans %}For reusable content, create a Media type with the Visualization source. For a single page, add a Visualization field or place a provider block in Layout Builder.{% endtrans %}</p>
+</details>
+<details>
+  <summary>{% trans %}3. Prepare an accessible alternative{% endtrans %}</summary>
+  <p>{% trans %}Select an approved item. Describe the main finding and add a nearby link to accessible data. Choose on-demand loading for large views.{% endtrans %}</p>
+</details>
+<details>
+  <summary>{% trans %}4. Check placement{% endtrans %}</summary>
+  <p>{% trans %}Open Placements to locate blocks on individual page layouts. The report excludes shared defaults and Media references. Test as a signed-out visitor before publishing.{% endtrans %}</p>
+</details>
+<p>{{ help_route_link(destination, 'visualizations.library') }}</p>
