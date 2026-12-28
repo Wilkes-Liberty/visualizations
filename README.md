@@ -126,17 +126,17 @@ with cache metadata and attach viewer libraries only when needed.
 GPL-2.0-or-later. Report issues in the
 [project queue](https://git.drupalcode.org/project/visualizations/-/work_items).
 
-## Optional audit and connector features
+## Optional audit logging and governed reads
 
-The base module works without a connector, MCP Sentinel or Audit Chain.
+The base module works without the [Drupal MCP Connector](https://www.npmjs.com/package/drupal-mcp-connector), [MCP Sentinel](https://www.drupal.org/project/mcp_sentinel) or [Audit Chain](https://www.drupal.org/project/audit_chain).
 Both features below are off by default. Leave them disabled on sites that
 have no approval for the corresponding integration.
 
 - Use [Audit Chain](modules/visualizations_audit_chain/README.md) to record changes to Visualization Media.
   This operates within Drupal and works without MCP.
 - Use the [read-only MCP tool](modules/visualizations_mcp/README.md) to list installed providers and bounded item counts.
-  Enable this only on approved sites with MCP Sentinel governance, a
-  verified identity, explicit read permissions and a connector mapping.
+  Enable this only on approved sites with [MCP Sentinel](https://www.drupal.org/project/mcp_sentinel) governance, a
+  verified identity, explicit read permissions and a site-specific tool mapping.
 
 Neither feature grants roles automatically. Review the requirements and
 privacy settings for each feature separately before enabling it.

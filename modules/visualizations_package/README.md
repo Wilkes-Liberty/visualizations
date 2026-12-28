@@ -62,6 +62,7 @@ size before expansion. The same scanning and validation limits apply to
 both paths. Drupal cron starts at most two pending inspections per run and
 checks up to 25 expired requests. It stops starting work after 30 seconds.
 An active inspection can take longer and remains subject to scanner limits.
+The review shows the exact deadline and time zone for saving the draft.
 Pending requests expire after four hours. Results stay available for 15
 minutes after inspection. Expired results cannot be confirmed even before
 the next cleanup. Failed inspections discard the temporary upload. The
