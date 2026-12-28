@@ -5,6 +5,23 @@
  * Test provider that needs no external services.
  */
 
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Session\AccountInterface;
+
+/**
+ * Implements hook_entity_field_access().
+ */
+function visualizations_test_entity_field_access(string $operation, FieldDefinitionInterface $field, AccountInterface $account, ?FieldItemListInterface $items = NULL): AccessResultInterface {
+  return AccessResult::forbiddenIf(
+    $operation === 'view'
+    && $field->getName() === 'title'
+    && \Drupal::state()->get('visualizations_test.hide_title', FALSE)
+  )->setCacheMaxAge(0);
+}
+
 /**
  * Implements hook_visualizations_info().
  */

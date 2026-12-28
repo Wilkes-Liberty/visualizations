@@ -48,9 +48,9 @@ final class Filters extends FormBase {
       $form['langcode'] = [
         '#type' => 'select',
         '#title' => $this->t('Language'),
-        '#description' => $this->t('Choose one language to search translated page titles. Select All languages to use the default language of each page.'),
+        '#description' => $this->t('Choose a language to search for translated titles. By default, the report uses the original title of each page.'),
         '#options' => $this->languages,
-        '#empty_option' => $this->t('All languages'),
+        '#empty_option' => $this->t('Original language of each page'),
         '#default_value' => $query->get('langcode', ''),
       ];
     }

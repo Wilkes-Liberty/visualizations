@@ -5,7 +5,8 @@
 Document the 1.x provider compatibility policy and pin a third-party
 contract for maps and 3D items. Reuse one Media item on a second host
 through the field widget and formatter without leaking pending
-translations. Filter the layout inventory by language. Release MapLibre
+translations. Filter the layout inventory by language. The default filter
+uses each page’s original language. Release MapLibre
 WebGL contexts when a placement closes. Help remains usable without Tour.
 
 Rebuild Drupal caches after updating. The update requires no new

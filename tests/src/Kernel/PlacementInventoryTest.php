@@ -108,7 +108,7 @@ final class PlacementInventoryTest extends KernelTestBase {
     $all = $this->report();
     $this->assertStringContainsString('Trail guide', $all);
     $this->assertStringContainsString('River overlook', $all);
-    $this->assertStringContainsString('Language', $all);
+    $this->assertStringContainsString('Original language of each page', $all);
     $this->assertStringNotContainsString('Guide des sentiers', $all);
 
     $byTitle = $this->report(['title' => 'River']);
@@ -123,6 +123,11 @@ final class PlacementInventoryTest extends KernelTestBase {
     $this->assertStringContainsString('Guide des sentiers', $french);
     $this->assertStringNotContainsString('Trail guide', $french);
     $this->assertStringNotContainsString('River overlook', $french);
+
+    $this->container->get('state')->set('visualizations_test.hide_title', TRUE);
+    $this->assertFalse($english->get('title')->access('view'));
+    $this->assertStringNotContainsString('Trail guide', $this->report());
+    $this->assertStringNotContainsString('Guide des sentiers', $this->report(['langcode' => 'fr']));
   }
 
   /**

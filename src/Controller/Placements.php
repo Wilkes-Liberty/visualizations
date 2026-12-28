@@ -110,12 +110,17 @@ class Placements extends ControllerBase {
       '#empty' => $this->t('No visible pages match these filters. Try another title, visualization type or language.'),
     ];
     foreach ($this->entityTypeManager()->getStorage('node')->loadMultiple($ids) as $node) {
-      $display = $langcode && $node->hasTranslation($langcode) ? $node->getTranslation($langcode) : $node;
+      if ($langcode !== NULL && !$node->hasTranslation($langcode)) {
+        continue;
+      }
+      $display = $langcode !== NULL ? $node->getTranslation($langcode) : $node;
       if (!$display->access('view') || !$display->get('title')->access('view')) {
         continue;
       }
       $row = ['title' => $display->toLink(options: ['language' => $display->language()])->toRenderable()];
       if ($types) {
+        // Core denies direct access to the raw layout field. Report only
+        // registered provider labels on pages whose titles are visible.
         $layout = $display->hasField('layout_builder__layout') ? $display->get('layout_builder__layout') : NULL;
         if (!$layout instanceof SectionListInterface) {
           continue;
