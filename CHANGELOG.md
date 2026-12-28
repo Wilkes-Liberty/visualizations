@@ -1,13 +1,14 @@
 # Visualizations changes
 
-## 1.0.0-beta1 (candidate)
+## 1.0.0-beta1
 
 Document the 1.x provider compatibility policy and pin a third-party
 contract for maps and 3D items. Reuse one Media item on a second host
 through the field widget and formatter without leaking pending
 translations. Filter the layout inventory by language. The default filter
-uses each page’s original language. Release MapLibre
-WebGL contexts when a placement closes. Help remains usable without Tour.
+uses each page’s original language. Closing a placement releases its
+MapLibre WebGL context. Help works without the optional
+[Tour](https://www.drupal.org/project/tour) module.
 
 Rebuild Drupal caches after updating. The update requires no new
 permissions or configuration. See issues
