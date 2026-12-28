@@ -53,5 +53,6 @@ phpstan:
       if test ! -f "$CI_PROJECT_DIR/$_WEB_ROOT/core/lib/Drupal/Core/Hook/Attribute/Hook.php"; then
         mkdir "$types/hooks"
         curl -fsSL --retry 3 https://raw.githubusercontent.com/drupal/core/7891edaba1dc6b377d172854002d51ea2d3476e7/lib/Drupal/Core/Hook/Attribute/Hook.php -o "$types/hooks/Hook.php"
+        curl -fsSL --retry 3 https://raw.githubusercontent.com/drupal/core/7891edaba1dc6b377d172854002d51ea2d3476e7/lib/Drupal/Core/Hook/Attribute/LegacyHook.php -o "$types/hooks/LegacyHook.php"
         printf '    - %s/hooks\n' "$types" >> phpstan.neon
       fi

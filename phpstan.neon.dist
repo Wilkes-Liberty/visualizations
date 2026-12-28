@@ -21,6 +21,17 @@ parameters:
       message: '#LegacyRequirementsHook#'
       path: modules/visualizations_package/visualizations_package.install
       reportUnmatched: false
+    # Drupal 10.3 has no LegacyHook or Hook attributes; PHP ignores them.
+    -
+      identifier: attribute.notFound
+      message: '#LegacyHook#'
+      path: visualizations.module
+      reportUnmatched: false
+    -
+      identifier: attribute.notFound
+      message: '#Drupal\\\\Core\\\\Hook\\\\Attribute\\\\Hook#'
+      path: src/Hook/*.php
+      reportUnmatched: false
     # Only core versions without FileReferenceResolver need the legacy reset.
     -
       identifier: function.deprecated
