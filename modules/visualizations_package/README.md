@@ -8,15 +8,15 @@ publish Media or grant access to a file.
 
 1. Configure private storage outside the public web root, a PHP temporary
    directory with sufficient capacity and the PHP ZIP extension. Configure
-   Upload Guard with a working scanner, fresh signatures and a positive
+   [Upload Guard](https://www.drupal.org/project/upload_guard) with a working scanner, fresh signatures and a positive
    maximum byte limit. Verify private download enforcement.
-2. Enable Visualizations and the package import module. Enable 3D Models for
-   glTF or ArcGIS for shapefiles. Each installed provider must include its
+2. Enable Visualizations and the package import module. Enable [3D Models](https://www.drupal.org/project/models_3d) for
+   glTF or [ArcGIS](https://www.drupal.org/project/arcgis) for shapefiles. Each installed provider must include its
    package validator.
-3. Create a file-backed Media type with machine name visualization_package.
-   Use a private file field with file descriptions enabled. Allow gltf for
-   converted models, zip for datasets or both. Attach a moderation workflow
-   with an unpublished, non-default draft state named draft.
+3. Create a file-backed Media type with the machine name `visualization_package`.
+   Use a private file field with file descriptions enabled. Allow `gltf` for
+   converted models, `zip` for datasets or both. Attach a moderation workflow
+   with an unpublished, non-default draft state named `draft`.
 4. Grant trusted editors **Review and import visualization packages** and
    the corresponding Media, field and draft transition permissions. Check
    replacement access separately, including pending revision access.
@@ -38,8 +38,8 @@ format limits can be lower.
 Leave the replacement field empty for new Media. Choose **Preview package**.
 Small archives are inspected immediately. At 4 MiB or larger, the archive
 waits in private storage. Return to the import page and use **Check status**.
-Only the importer can see this review. One background request per author
-can be outstanding. Cancel a pending request or preview to remove the
+Only the editor who uploaded the file can see the preview. Each editor
+can have one background request at a time. Cancel a pending request or preview to remove the
 temporary upload. If an inspection is running, wait for it to finish and
 retry cancellation.
 
@@ -53,11 +53,11 @@ workflow for publication or rollback.
 
 ## Operate and verify
 
-To queue previews sooner, set the following in settings.php.
+To queue ZIP files of 1 MiB or more, add this line to `settings.php`.
 
     $settings['visualizations_package_background_bytes'] = 1048576;
 
-The threshold is clamped between 1 byte and 4 MiB and applies to the ZIP
+Drupal limits the threshold to between 1 byte and 4 MiB and applies to the ZIP
 size before expansion. The same scanning and validation limits apply to
 both paths. Drupal cron starts at most two pending inspections per run and
 checks up to 25 expired requests. It stops starting work after 30 seconds.
@@ -68,7 +68,7 @@ minutes after inspection. Expired results cannot be confirmed even before
 the next cleanup. Failed inspections discard the temporary upload. The
 queue stores identifiers and review metadata only.
 
-Exercise the kernel tests with both format providers installed. On a test
+Run the kernel tests with both format providers installed. On a test
 site, verify cron processing, cancellation, restricted downloads and cleanup
 with the actual scanner and storage adapter before enabling the workflow.
 Verify the confirmed Media remains unpublished and the previous published

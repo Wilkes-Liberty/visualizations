@@ -31,7 +31,7 @@ or unpublish a report at its source.
 
 ## Local bar chart
 
-Enter a unit such as km and up to 50 distinct categories. For example,
+Enter a unit such as km and up to 50 distinct categories. For example, enter one category and value per line.
 
     North|2.45
     South|0
@@ -54,7 +54,7 @@ Rebuild Drupal caches after installing or removing assets.
 - **MapLibre GL JS** uses the browser build exported as maplibregl.
   Install [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) in
   /libraries/maplibre-gl/dist/ including maplibre-gl.js and maplibre-gl.css.
-  Test WebGL availability and the worker policy of the selected build
+  Check WebGL support and the worker policy of the selected build
   under the site's Content Security Policy.
 
 Supply same-site public XYZ PNG tiles, 256 pixels square, for zoom levels
@@ -87,9 +87,9 @@ Review each provider's terms and privacy policy separately. The module
 does not verify a report's actual permissions or supply a license. Allow
 the chosen provider origin in the site's frame policy only when approved.
 Each placement discloses the external contact and waits for a visitor
-action even when a field requests immediate rendering. A click opens a
-sandboxed frame without a referrer. Closing it removes the frame and
-does not clear third-party cookies. Sites that require a separate consent
+action even when a field requests immediate rendering. Opening a report loads it in a
+sandboxed frame without a referrer. Closing the report removes the frame
+but leaves third-party cookies in place. Sites that require a separate consent
 manager must satisfy that requirement before enabling external reports.
 
 An invalid URL yields only the text alternative. Browsers cannot reliably
@@ -99,8 +99,8 @@ alternative useful when frames, scripts or cookies are blocked.
 
 ## Verification
 
-Run the module's tests/src/Kernel directory with Drupal PHPUnit and
-run node --test tests/js/viewer.test.mjs from this module directory.
+Run the Drupal PHPUnit tests in `tests/src/Kernel`. From this module’s
+directory, run `node --test tests/js/viewer.test.mjs`.
 The JavaScript tests use local doubles for the browser and SDKs.
 They make no provider calls. For each enabled provider, also verify an
 authorized real item in a test site, inspect network requests before and
@@ -118,8 +118,8 @@ placement's text alternative and require visitor activation for maps and
 reports. Never treat an API read as consent. Withdrawal invalidates the
 catalog cache tag and returns an unavailable response.
 
-When Content Doctor supports exact report matching, separately opt in on
-the approval form. A single approved URL can be proposed for an individual
+If your version of [Content Doctor](https://www.drupal.org/project/content_doctor) supports exact report matching,
+you can opt in on the approval form. A single approved URL can be proposed for an individual
 draft. Duplicate matches, unsupported embeds and extra parameters are not
 eligible. Check the proposal and equivalent data before saving. Approval
 alone never rewrites a page.

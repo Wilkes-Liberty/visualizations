@@ -1,10 +1,14 @@
 # Visualizations
 
-I use Visualizations to give editors a library of approved items, a reusable
-Media source and a report of blocks placed in individual page layouts.
-Providers supply the viewer. No external SDK loads on the report or library.
+Editors can choose a chart, map or report from an approved library and
+reuse it across pages. Use the placement report to find pages that need
+review before changing or withdrawing an item. The library and report
+work without loading a viewer or contacting an external provider.
 
-## Site builder walkthrough
+For more options, see the guides to [charts, maps and external reports](modules/visualizations_providers/README.md)
+and [reviewing private ZIP uploads](modules/visualizations_package/README.md).
+
+## Setup guide
 
 With core Help enabled, open **Help → Setting up a visualization library**
 (`/admin/help/topic/visualizations.setup`). The walkthrough explains setup,
@@ -23,7 +27,7 @@ columns. Tab again to follow links or open the operations menu.
 2. For maps and scenes, install and enable
    [ArcGIS](https://www.drupal.org/project/arcgis). Under **Configuration →
    Media → ArcGIS**, approve a public item and review the loading settings.
-   ArcGIS also runs independently.
+   [ArcGIS](https://www.drupal.org/project/arcgis) also runs independently.
 3. Give trusted reviewers **View the visualization library and placements**.
    Open **Content → Visualizations → Library** to confirm available choices.
    Provider settings require their own administrative permission.
@@ -37,12 +41,13 @@ columns. Tab again to follow links or open the operations menu.
 3. Under **Content → Media**, add an item. Choose an approved visualization,
    describe its key findings and select a loading preference. Provide a
    nearby data table or accessible download for detailed results.
-4. Reference that media from content and render it as a rendered entity.
+4. Add a Media reference field to your content type. Under **Manage display**,
+   choose **Rendered entity** for the field.
    Enable Media Library to use its picker. For a single use, add a
    Visualization field directly to the content type or place the provider
    block in Layout Builder.
 
-The field stores a provider/item reference, a plain text alternative and a
+The field stores the provider and item IDs, a text alternative and a
 loading preference. An item always needs its text alternative, even when the
 field is optional. An unavailable item displays its text alternative.
 The viewer checks block access on every cache variation. A provider's
@@ -52,7 +57,7 @@ interactive settings and external service terms still apply.
 
 1. Publish a Media item with the Visualization source. For translated
    alternatives, make the source field translatable and publish each language.
-2. In Layout Builder choose **Media → Visualization from Media** and
+2. In Layout Builder, choose **Media → Visualization from Media** and
    select the published item by name. The layout preview shows the
    alternative without opening the viewer.
 3. Leave **Use the Media setting** selected, or choose a loading preference
@@ -77,22 +82,22 @@ and each operation checks its own route.
 Open **Media placements** and choose one Visualization Media item to see
 current node reference fields and reusable Media blocks in individual page
 layouts. The report checks access to each host translation, visible
-reference fields and the resolved translation of the Media item. It groups multiple
-references on the same page translation in each table.
+reference fields and the resolved translation of the Media item. It groups references by
+page translation in each table.
 
-### Optional Entity Usage integration
+### Optional [Entity Usage](https://www.drupal.org/project/entity_usage) integration
 
 To include indexed placements, enable [Entity Usage](https://www.drupal.org/project/entity_usage)
 and configure it to track Media targets, node sources and Media embeds.
-For sites with Paragraphs, include entity references and Paragraph sources
-where available. Entity Usage 5 records these under the parent page field.
-Use the site's Entity Usage rebuild procedure for existing content. Tested
-with Entity Usage 8.x-2.3 on Drupal 10 and 5.0.1 on Drupal 11.4.
+For sites with [Paragraphs](https://www.drupal.org/project/paragraphs), include entity references and Paragraph sources
+where available. [Entity Usage](https://www.drupal.org/project/entity_usage) 5 records these under the parent page field.
+Use the site's [Entity Usage](https://www.drupal.org/project/entity_usage) rebuild procedure for existing content. We tested
+version 8.x-2.3 on Drupal 10 and 5.0.1 on Drupal 11.4.
 
 Report readers need both `access visualization reports` and
 `access entity usage statistics` for the indexed table. Review the broader
 access to usage statistics before granting it. Removing that permission
-or uninstalling Entity Usage leaves the direct and layout tables available.
+or uninstalling [Entity Usage](https://www.drupal.org/project/entity_usage) leaves the direct and layout tables available.
 Older services without bounded lookups are skipped. Visualizations grants
 no permissions and starts no tracking or rebuild jobs.
 
@@ -110,9 +115,9 @@ access restrictions, stale or incomplete indexing, or the limits above.
 Review other possible uses before deleting Media. These checks run only
 in the report and add no work to ordinary page views.
 
-## Extend
+## Build a provider
 
-Register a block with hook_visualizations_info(). See visualizations.api.php
+Register a block with `hook_visualizations_info()`. See [the API examples](visualizations.api.php)
 for the item format and override example. Only register public catalog labels.
 Keep provider keys stable, supply cache tags for approvals, and honor the
 alternative, inherit, request and immediate settings. Return render arrays
@@ -133,8 +138,8 @@ Both features below are off by default. Leave them disabled on sites that
 have no approval for the corresponding integration.
 
 - Use [Audit Chain](modules/visualizations_audit_chain/README.md) to record changes to Visualization Media.
-  This operates within Drupal and works without MCP.
-- Use the [read-only MCP tool](modules/visualizations_mcp/README.md) to list installed providers and bounded item counts.
+  These records stay in Drupal.
+- Use the [read-only tool](modules/visualizations_mcp/README.md) to list installed providers and item counts within the configured limit.
   Enable this only on approved sites with [MCP Sentinel](https://www.drupal.org/project/mcp_sentinel) governance, a
   verified identity, explicit read permissions and a site-specific tool mapping.
 

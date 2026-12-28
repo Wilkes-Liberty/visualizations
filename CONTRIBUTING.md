@@ -1,7 +1,7 @@
 # Contributing to Visualizations
 
-I develop this module on [GitHub](https://github.com/Wilkes-Liberty/visualizations)
-and mirror the development branch and release tags to Drupal.org for packaging.
+Development takes place on [GitHub](https://github.com/Wilkes-Liberty/visualizations)
+and maintainers mirror the development branch and release tags to Drupal.org for packaging.
 
 Search the [Drupal.org issue queue](https://git.drupalcode.org/project/visualizations/-/work_items)
 before reporting a bug or proposing a feature. Include the Drupal, PHP and

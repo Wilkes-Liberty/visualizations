@@ -8,12 +8,9 @@ Rebuild Drupal caches after updating. The update requires no new permissions or 
 
 ## 1.0.0-alpha2
 
-Review placements of shared Media with optional Entity Usage. Recheck access, translations and actual references before listing a host. Use the optional providers for on-demand maps, charts and approved embeds. A separate private ZIP workflow can prepare moderated drafts after validation.
+Review placements of shared Media with optional [Entity Usage](https://www.drupal.org/project/entity_usage). Recheck access, translations and actual references before listing a host. Use the optional providers for on-demand maps, charts and approved embeds. A separate private ZIP workflow can prepare moderated drafts after validation.
 
-The base module works without MCP, Sentinel or Audit Chain. On compatible
-Drupal 11.4 sites, the optional read-only MCP tool requires MCP Sentinel.
-The separate Audit Chain observer works without a connector. Both features
-are disabled by default. See the [setup instructions](README.md).
+On compatible Drupal 11.4 sites, you can offer a read-only tool through the [Drupal MCP Connector](https://www.npmjs.com/package/drupal-mcp-connector) with [MCP Sentinel](https://www.drupal.org/project/mcp_sentinel) governance. You can also enable [Audit Chain](https://www.drupal.org/project/audit_chain) independently. Both options are disabled by default. See the [setup instructions](README.md).
 
 ### Upgrading from alpha1
 
@@ -21,7 +18,7 @@ Back up the site and test the upgrade on a copy. Run the normal Drupal
 database updates and rebuild caches. Review any new permissions before
 assigning them. No additional feature needs to be enabled on upgrade.
 
-Keep package import disabled until private storage, moderation and scanning are verified. Use compatible Upload Guard, ArcGIS and 3D Models releases for package workflows.
+Keep package import disabled until private storage, moderation and scanning are verified. Use compatible [Upload Guard](https://www.drupal.org/project/upload_guard), [ArcGIS](https://www.drupal.org/project/arcgis) and [3D Models](https://www.drupal.org/project/models_3d) releases for package workflows.
 
 This is a prerelease for testing. Keep a matching database and code
 snapshot for rollback. Remove new feature configuration and references
