@@ -5,6 +5,9 @@
  * Tracks one outstanding inspection per importer.
  */
 
+use Drupal\Core\Extension\InstallRequirementsInterface;
+use Drupal\visualizations_package\PackageRequirements;
+
 /**
  * Implements hook_schema().
  */
@@ -33,28 +36,21 @@ function visualizations_package_schema(): array {
 
 /**
  * Implements hook_requirements().
+ *
+ * Drupal 11.2+ uses InstallRequirementsInterface and
+ * hook_runtime_requirements() instead. Keep this implementation for
+ * Drupal 10.3.
  */
 #[\Drupal\Core\Hook\Attribute\LegacyRequirementsHook]
 function visualizations_package_requirements(string $phase): array {
   if (!in_array($phase, ['install', 'runtime'], TRUE)) {
     return [];
   }
-  $requirements = [];
-  // The dependency may be discovered but not yet enabled during installation.
-  $modules = \Drupal::service('extension.list.module')->getList();
-  if (!isset($modules['upload_guard']) || !is_file(DRUPAL_ROOT . '/' . $modules['upload_guard']->getPath() . '/src/PackageInspector.php')) {
-    $requirements['visualizations_package_guard'] = [
-      'title' => t('Package inspection'),
-      'value' => t('Install a version of Upload Guard that supports package inspection.'),
-      'severity' => REQUIREMENT_ERROR,
-    ];
+  if (interface_exists(InstallRequirementsInterface::class)) {
+    return [];
   }
-  if (!class_exists(ZipArchive::class)) {
-    $requirements['visualizations_package_zip'] = [
-      'title' => t('ZIP support'),
-      'value' => t('Enable the PHP ZIP extension.'),
-      'severity' => REQUIREMENT_ERROR,
-    ];
-  }
-  return $requirements;
+  return PackageRequirements::evaluate(
+    \Drupal::service('extension.list.module')->getList(),
+    \Drupal::root(),
+  );
 }

@@ -5,46 +5,22 @@
  * Connects approved public items to the visualization library.
  */
 
-use Drupal\visualizations_providers\PublicItem;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\visualizations_providers\Hook\ThemeHooks;
+use Drupal\visualizations_providers\Hook\VisualizationsInfoHooks;
 
 /**
  * Implements hook_visualizations_info().
  */
+#[LegacyHook]
 function visualizations_providers_visualizations_info(): array {
-  $config = \Drupal::config('visualizations_providers.settings');
-  $items = [];
-  foreach ((array) $config->get('items') as $id => $item) {
-    if (PublicItem::approved($id, $item)) {
-      $items[$id] = [
-        'label' => $item['title'],
-        'configuration' => ['item' => $id],
-      ];
-      if (($item['match_legacy'] ?? FALSE) === TRUE && in_array($item['kind'], ['tableau', 'powerbi'], TRUE)) {
-        $items[$id]['content_doctor_report_sources'] = [$item['source']];
-      }
-    }
-  }
-  return [
-    'public_visualization' => [
-      'settings' => 'visualizations_providers.settings',
-      'tags' => $config->getCacheTags(),
-      'items' => $items,
-    ],
-  ];
+  return \Drupal::classResolver(VisualizationsInfoHooks::class)->info();
 }
 
 /**
  * Implements hook_theme().
  */
+#[LegacyHook]
 function visualizations_providers_theme(): array {
-  return [
-    'public_visualization' => [
-      'variables' => [
-        'item' => NULL,
-        'alternative' => NULL,
-        'maximum' => NULL,
-        'available' => FALSE,
-      ],
-    ],
-  ];
+  return \Drupal::classResolver(ThemeHooks::class)->theme();
 }

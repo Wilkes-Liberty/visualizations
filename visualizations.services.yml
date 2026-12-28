@@ -4,3 +4,5 @@ services:
     arguments: ['@module_handler', '@plugin.manager.block', '@current_user']
   Drupal\visualizations\Hook\HelpHooks:
     autowire: true
+  Drupal\visualizations\Hook\VisualizationsInfoHooks:
+    autowire: true

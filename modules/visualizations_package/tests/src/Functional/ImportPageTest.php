@@ -79,6 +79,13 @@ final class ImportPageTest extends BrowserTestBase {
     $this->clickLink('Import a visualization package');
     $assert->statusCodeEquals(200);
     $assert->addressEquals('admin/content/visualizations/import');
+    $assert->fieldExists('Private ZIP package');
+    $assert->pageTextContains('Include one glTF model with local resources or one shapefile');
+    $assert->fieldExists('Replace existing package');
+    $assert->pageTextContains('Leave empty to create new media.');
+    $this->submitForm([], 'Preview package');
+    $assert->pageTextContains('Private ZIP package field is required.');
+    $assert->elementExists('css', '[name="files[archive]"][aria-invalid="true"], .form-item--error [name="files[archive]"], .form-item--error input[type="file"]');
   }
 
 }

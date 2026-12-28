@@ -100,12 +100,14 @@ final class ContractVisualization extends BlockBase implements ContainerFactoryP
       '#options' => $options,
       '#required' => TRUE,
       '#default_value' => $this->configuration['item'],
+      '#description' => $this->t('Choose an approved item from the contract catalog.'),
     ];
     $form['alternative'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Text alternative'),
       '#default_value' => $this->configuration['alternative'],
       '#required' => TRUE,
+      '#description' => $this->t('Summarize the main findings in plain text without HTML.'),
     ];
     return $form;
   }
@@ -116,11 +118,11 @@ final class ContractVisualization extends BlockBase implements ContainerFactoryP
   public function blockValidate($form, FormStateInterface $form_state): void {
     $text = trim((string) $form_state->getValue('alternative'));
     if ($text === '' || strip_tags($text) !== $text) {
-      $form_state->setErrorByName('alternative', $this->t('Enter a plain text alternative.'));
+      $form_state->setErrorByName('alternative', $this->t('The Text alternative field must be a plain-text summary without HTML.'));
     }
     $item = (string) $form_state->getValue('item');
     if (!isset(visualizations_contract_test_items()[$item])) {
-      $form_state->setErrorByName('item', $this->t('Choose an approved item.'));
+      $form_state->setErrorByName('item', $this->t('The Approved visualization field must be an item from the contract catalog.'));
     }
   }
 

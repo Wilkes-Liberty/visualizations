@@ -275,6 +275,56 @@ final class PublicVisualizationTest extends KernelTestBase {
   }
 
   /**
+   * Invalid values mark the named form element.
+   */
+  public function testInvalidSubmissionNamesFields(): void {
+    $builder = $this->container->get('form_builder');
+    $state = (new FormState())->setValues([
+      'id' => 'walk',
+      'kind' => 'chart',
+      'title' => '<script>',
+      'attribution' => 'Survey team, public domain',
+      'approved' => TRUE,
+      'unit' => 'km',
+      'observations' => "South|0\nNorth|2.45",
+    ]);
+    $builder->submitForm(Settings::class, $state);
+    $errors = $state->getErrors();
+    $this->assertArrayHasKey('title', $errors);
+    $this->assertStringContainsString('Title field', (string) $errors['title']);
+
+    $state = (new FormState())->setValues([
+      'id' => 'walk',
+      'kind' => 'chart',
+      'title' => 'Distance',
+      'attribution' => 'Survey team, public domain',
+      'approved' => TRUE,
+      'unit' => '',
+      'observations' => "South|0\nNorth|2.45",
+    ]);
+    $builder->submitForm(Settings::class, $state);
+    $errors = $state->getErrors();
+    $this->assertArrayHasKey('unit', $errors);
+    $this->assertStringContainsString('Chart unit field', (string) $errors['unit']);
+
+    $state = (new FormState())->setValues([
+      'id' => 'districts',
+      'kind' => 'leaflet',
+      'title' => 'Districts',
+      'attribution' => 'Public domain',
+      'approved' => TRUE,
+      'tiles' => '/tiles/streets',
+      'latitude' => '90',
+      'longitude' => '0',
+      'zoom' => '8',
+    ]);
+    $builder->submitForm(Settings::class, $state);
+    $errors = $state->getErrors();
+    $this->assertArrayHasKey('latitude', $errors);
+    $this->assertStringContainsString('Latitude field', (string) $errors['latitude']);
+  }
+
+  /**
    * Empty or restricted series never reach the native table.
    */
   public function testEmptyRestrictedAndIndependentCharts(): void {
