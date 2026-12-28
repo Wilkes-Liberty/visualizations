@@ -1,0 +1,9 @@
+name: 'Visualizations MCP'
+type: module
+description: 'Optional read access to Visualizations through Tool API and MCP Sentinel.'
+package: 'AI / MCP'
+core_version_requirement: ^11.4
+dependencies:
+  - visualizations:visualizations
+  - mcp_sentinel:mcp_sentinel (>=3.10.3)
+  - tool:tool (>=1.0.0-beta11)

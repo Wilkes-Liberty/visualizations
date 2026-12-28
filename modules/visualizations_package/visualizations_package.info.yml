@@ -1,0 +1,10 @@
+name: Visualization package import
+description: 'Review a private ZIP and create an unpublished Media revision.'
+type: module
+package: Media
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - visualizations:visualizations
+  - drupal:content_moderation
+  - upload_guard:upload_guard_storage
+  - upload_guard:upload_guard_downloads

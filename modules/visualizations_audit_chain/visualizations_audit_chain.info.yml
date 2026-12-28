@@ -1,0 +1,8 @@
+name: 'Visualizations Audit Chain'
+type: module
+description: 'Record selected Visualizations changes in Audit Chain.'
+package: Security
+core_version_requirement: ^11.4
+dependencies:
+  - visualizations:visualizations
+  - audit_chain:audit_chain (>=1.14.2)

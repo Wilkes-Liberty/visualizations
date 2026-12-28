@@ -10,5 +10,9 @@
     ],
     "require": {
         "drupal/core": "^10.3 || ^11"
+    },
+    "suggest": {
+        "drupal/entity_usage": "Check indexed Media embeds and directly attached Paragraphs on the Media placements report.",
+        "drupal/paragraphs": "With Entity Usage, verify Media references and embeds in Paragraphs attached to pages."
     }
 }

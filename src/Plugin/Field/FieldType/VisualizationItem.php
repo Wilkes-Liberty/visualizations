@@ -32,6 +32,8 @@ final class VisualizationItem extends FieldItemBase {
     $properties['alternative'] = DataDefinition::create('string')
       ->setLabel(new TranslatableMarkup('Text alternative'))
       ->setRequired(TRUE)
+      // Regex skips empty strings, which optional fields can submit.
+      ->addConstraint('NotBlank')
       ->addConstraint('Regex', ['pattern' => '/^(?=.*\S)[^<>]+$/sD']);
     $properties['loading'] = DataDefinition::create('string')
       ->setLabel(new TranslatableMarkup('Loading preference'))

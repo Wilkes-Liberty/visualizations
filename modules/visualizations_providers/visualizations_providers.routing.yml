@@ -1,0 +1,16 @@
+visualizations_providers.settings:
+  path: '/admin/config/media/visualizations/providers'
+  defaults:
+    _form: '\Drupal\visualizations_providers\Form\Settings'
+    _title: 'Public charts, maps and reports'
+  requirements:
+    _permission: 'administer public visualizations'
+
+visualizations_providers.data:
+  path: '/visualizations/public/{id}'
+  defaults:
+    _controller: '\Drupal\visualizations_providers\PublicItemData::get'
+  requirements:
+    _permission: 'view public visualization data'
+    id: '[a-z][a-z0-9_]{0,63}'
+  methods: [GET]

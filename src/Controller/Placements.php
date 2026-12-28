@@ -37,6 +37,7 @@ class Placements extends ControllerBase {
    * Limits candidate retrieval before loading and verifying actual sections.
    */
   public function build(Request $request): array {
+    $this->entityTypeManager()->getAccessControlHandler('node')->resetCache();
     $types = [];
     foreach ($this->catalog->providers() as $id => $provider) {
       $types[$provider['block']] = (string) $provider['label'];
@@ -98,7 +99,7 @@ class Placements extends ControllerBase {
       '#empty' => $this->t('No visible pages match these filters. Try another title or visualization type.'),
     ];
     foreach ($this->entityTypeManager()->getStorage('node')->loadMultiple($ids) as $node) {
-      if (!$node->access('view')) {
+      if (!$node->access('view') || !$node->get('title')->access('view')) {
         continue;
       }
       $row = ['title' => $node->toLink()->toRenderable()];

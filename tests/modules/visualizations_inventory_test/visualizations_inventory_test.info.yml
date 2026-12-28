@@ -1,0 +1,6 @@
+name: Visualizations inventory test
+type: module
+description: 'Exercises field access in the placement inventory.'
+package: Testing
+core_version_requirement: ^10.3 || ^11
+hidden: true

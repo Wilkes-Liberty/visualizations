@@ -1,0 +1,59 @@
+<?php
+
+/**
+ * @file
+ * Tracks one outstanding inspection per importer.
+ */
+
+/**
+ * Implements hook_schema().
+ */
+function visualizations_package_schema(): array {
+  return [
+    'visualizations_package_review' => [
+      'description' => 'Bounded private preview requests and results.',
+      'fields' => [
+        'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'fid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'uuid' => ['type' => 'varchar_ascii', 'length' => 36, 'not null' => TRUE],
+        'token' => ['type' => 'varchar_ascii', 'length' => 32, 'not null' => TRUE],
+        'state' => ['type' => 'varchar_ascii', 'length' => 10, 'not null' => TRUE],
+        'expires' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'details' => ['type' => 'text', 'not null' => TRUE],
+      ],
+      'primary key' => ['uid'],
+      'unique keys' => ['file' => ['fid']],
+      'indexes' => [
+        'pending' => ['state', 'expires'],
+        'expiry' => ['expires'],
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function visualizations_package_requirements(string $phase): array {
+  if (!in_array($phase, ['install', 'runtime'], TRUE)) {
+    return [];
+  }
+  $requirements = [];
+  // The dependency may be discovered but not yet enabled during installation.
+  $modules = \Drupal::service('extension.list.module')->getList();
+  if (!isset($modules['upload_guard']) || !is_file(DRUPAL_ROOT . '/' . $modules['upload_guard']->getPath() . '/src/PackageInspector.php')) {
+    $requirements['visualizations_package_guard'] = [
+      'title' => t('Package inspection'),
+      'value' => t('Install a version of Upload Guard that supports package inspection.'),
+      'severity' => REQUIREMENT_ERROR,
+    ];
+  }
+  if (!class_exists(ZipArchive::class)) {
+    $requirements['visualizations_package_zip'] = [
+      'title' => t('ZIP support'),
+      'value' => t('Enable the PHP ZIP extension.'),
+      'severity' => REQUIREMENT_ERROR,
+    ];
+  }
+  return $requirements;
+}

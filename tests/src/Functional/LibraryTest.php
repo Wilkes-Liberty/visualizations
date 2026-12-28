@@ -3,6 +3,7 @@
 namespace Drupal\Tests\visualizations\Functional;
 
 use Drupal\Core\Cache\Cache;
+use Drupal\field\Entity\FieldConfig;
 use Drupal\layout_builder\Entity\LayoutBuilderEntityViewDisplay;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
@@ -55,6 +56,8 @@ final class LibraryTest extends BrowserTestBase {
     $assert->statusCodeEquals(403);
     $this->drupalGet($path . '/library');
     $assert->statusCodeEquals(403);
+    $this->drupalGet($path . '/media-placements');
+    $assert->statusCodeEquals(403);
     $this->drupalLogin($this->drupalCreateUser(['access content', 'access visualization reports']));
     $this->drupalGet($path . '/library');
     $assert->pageTextContains('Mountain trails');
@@ -87,13 +90,25 @@ final class LibraryTest extends BrowserTestBase {
     $this->drupalLogin($this->drupalCreateUser(['create media', 'view media', 'access content']));
     $this->drupalGet('media/add/chart');
     $prefix = $field . '[0]';
+    // Optional fields still need a description once an item is selected.
+    $definition = FieldConfig::loadByName('media', 'chart', $field);
+    $this->assertInstanceOf(FieldConfig::class, $definition);
+    $definition->setRequired(FALSE)->save();
+    $this->drupalGet('media/add/chart');
+    $this->submitForm([
+      'name[0][value]' => 'Summer map',
+      $prefix . '[value]' => 'system_powered_by_block/sample',
+    ], 'Save');
+    $this->assertNull(Media::load(1));
+    $this->assertSession()->elementExists('css', '[name="' . $prefix . '[alternative]"][aria-invalid="true"]');
+    $this->assertSession()->elementNotExists('css', '[name="' . $prefix . '[value]"][aria-invalid="true"]');
     $this->submitForm([
       'name[0][value]' => 'Summer map',
       $prefix . '[value]' => 'system_powered_by_block/sample',
       $prefix . '[alternative]' => 'The north trail is closed.',
       $prefix . '[loading]' => 'request',
     ], 'Save');
-    $media = Media::load(1);
+    $media = $this->container->get('entity_type.manager')->getStorage('media')->loadUnchanged(1);
     $this->assertNotNull($media, $this->getSession()->getPage()->getText());
     $this->assertSame('request', $media->get($field)->getValue()[0]['loading']);
     $view = fn() => $this->container->get('entity_type.manager')->getViewBuilder('media')->view($media);
@@ -106,6 +121,13 @@ final class LibraryTest extends BrowserTestBase {
     $this->assertStringContainsString('The north trail is closed.', (string) $renderer->renderRoot($build));
     $media->get($field)->first()->set('alternative', '<strong>Markup</strong>');
     $this->assertGreaterThan(0, $media->validate()->count());
+    // Optional fields must not accept an item without its description.
+    foreach (['', '  '] as $empty) {
+      $media->get($field)->first()->set('alternative', $empty);
+      $this->assertGreaterThan(0, $media->validate()->count());
+    }
+    $media->get($field)->first()->set('alternative', 'The north trail is closed.');
+    $this->assertCount(0, $media->validate());
     $catalog = $this->container->get('visualizations.catalog');
     $this->assertArrayNotHasKey('viewer', $catalog->render('system_main_block/sample', 'Text', 'inherit'));
   }

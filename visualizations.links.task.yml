@@ -9,3 +9,9 @@ visualizations.library:
   route_name: visualizations.library
   base_route: visualizations.placements
   weight: -5
+
+visualizations.media_placements:
+  title: 'Media placements'
+  route_name: visualizations.media_placements
+  base_route: visualizations.placements
+  weight: -8

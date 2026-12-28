@@ -1,0 +1,5 @@
+visualizations_providers.settings:
+  title: 'Public charts, maps and reports'
+  description: 'Approve public visualizations or withdraw them from every placement.'
+  route_name: visualizations_providers.settings
+  parent: system.admin_config_media

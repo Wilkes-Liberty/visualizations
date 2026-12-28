@@ -1,0 +1,4 @@
+import visualization packages:
+  title: 'Review and import visualization packages'
+  description: 'Create private Media drafts from scanned archives. Media and transition access still apply.'
+  restrict access: true

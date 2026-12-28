@@ -1,0 +1,10 @@
+block.settings.visualizations_media:
+  type: block_settings
+  label: 'Visualization from Media'
+  mapping:
+    media_uuid:
+      type: string
+      label: 'Media UUID'
+    loading:
+      type: string
+      label: 'Placement loading preference'

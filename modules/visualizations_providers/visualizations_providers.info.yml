@@ -1,0 +1,8 @@
+name: Visualizations Providers
+type: module
+description: 'Publish accessible charts and visitor-activated maps and reports from an approved catalog.'
+package: Media
+core_version_requirement: ^10.3 || ^11
+configure: visualizations_providers.settings
+dependencies:
+  - visualizations:visualizations

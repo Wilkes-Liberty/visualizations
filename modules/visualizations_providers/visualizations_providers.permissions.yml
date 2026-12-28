@@ -1,0 +1,8 @@
+administer public visualizations:
+  title: 'Approve public charts, maps and reports'
+  description: 'Manage public data, map sources and external reports across every placement.'
+  restrict access: true
+
+view public visualization data:
+  title: 'Read approved visualization data'
+  description: 'Read public chart series, map settings and report links as JSON.'

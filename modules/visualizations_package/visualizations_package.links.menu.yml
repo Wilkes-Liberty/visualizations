@@ -1,0 +1,4 @@
+visualizations_package.import:
+  title: 'Import a visualization package'
+  parent: system.admin_content
+  route_name: visualizations_package.import

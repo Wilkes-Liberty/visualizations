@@ -13,3 +13,11 @@ visualizations.library:
     _title: 'Visualization library'
   requirements:
     _permission: 'access visualization reports'
+
+visualizations.media_placements:
+  path: '/admin/content/visualizations/media-placements'
+  defaults:
+    _controller: '\Drupal\visualizations\Controller\MediaPlacements::build'
+    _title: 'Media placements'
+  requirements:
+    _permission: 'access visualization reports'

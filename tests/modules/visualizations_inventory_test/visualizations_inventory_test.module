@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * Provides field access coverage for the Media placement report.
+ */
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\media\MediaInterface;
+
+/**
+ * Implements hook_entity_field_access().
+ */
+function visualizations_inventory_test_entity_field_access($operation, FieldDefinitionInterface $field_definition): AccessResult {
+  return $operation === 'view' && $field_definition->getName() === 'field_restricted_map'
+    ? AccessResult::forbidden() : AccessResult::neutral();
+}
+
+/**
+ * Implements hook_media_access().
+ */
+function visualizations_inventory_test_media_access(MediaInterface $entity, $operation, AccountInterface $account): AccessResult {
+  return $operation === 'view' && $entity->label() === 'Withheld visualization'
+    ? AccessResult::forbidden() : AccessResult::neutral();
+}

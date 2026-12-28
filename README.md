@@ -43,16 +43,72 @@ columns. Tab again to follow links or open the operations menu.
    block in Layout Builder.
 
 The field stores a provider/item reference, a plain text alternative and a
-loading preference. An unavailable item displays its text alternative.
+loading preference. An item always needs its text alternative, even when the
+field is optional. An unavailable item displays its text alternative.
 The viewer checks block access on every cache variation. A provider's
 interactive settings and external service terms still apply.
+
+## Place the same Media on several pages
+
+1. Publish a Media item with the Visualization source. For translated
+   alternatives, make the source field translatable and publish each language.
+2. In Layout Builder choose **Media → Visualization from Media** and
+   select the published item by name. The layout preview shows the
+   alternative without opening the viewer.
+3. Leave **Use the Media setting** selected, or choose a loading preference
+   for this placement. Other pages retain their own settings. Review the
+   provider's privacy policy before choosing automatic loading.
+4. Save the layout. Check both pages as a visitor in each language. Save
+   a draft and confirm both pages still use the published revision.
+   Publishing a revision updates existing placements.
+
+The block stores the Media UUID and loading choice. It uses Drupal's
+content language fallback and checks Media and field access. Removing
+provider approval leaves the published alternative. Unpublishing or
+deleting the Media hides the placement. Review its uses before deleting
+it. These checks do not grant access to the underlying data.
 
 ## Find placements
 
 **Content → Visualizations** searches current node layout overrides by
 default-language page title and block type. Results respect node access
-and each operation checks its own route. This report excludes shared
-layout defaults, historical revisions and indirect Media references.
+and each operation checks its own route.
+
+Open **Media placements** and choose one Visualization Media item to see
+current node reference fields and reusable Media blocks in individual page
+layouts. The report checks access to each host translation, visible
+reference fields and the resolved translation of the Media item. It groups multiple
+references on the same page translation in each table.
+
+### Optional Entity Usage integration
+
+To include indexed placements, enable [Entity Usage](https://www.drupal.org/project/entity_usage)
+and configure it to track Media targets, node sources and Media embeds.
+For sites with Paragraphs, include entity references and Paragraph sources
+where available. Entity Usage 5 records these under the parent page field.
+Use the site's Entity Usage rebuild procedure for existing content. Tested
+with Entity Usage 8.x-2.3 on Drupal 10 and 5.0.1 on Drupal 11.4.
+
+Report readers need both `access visualization reports` and
+`access entity usage statistics` for the indexed table. Review the broader
+access to usage statistics before granting it. Removing that permission
+or uninstalling Entity Usage leaves the direct and layout tables available.
+Older services without bounded lookups are skipped. Visualizations grants
+no permissions and starts no tracking or rebuild jobs.
+
+The report reads up to 250 indexed relationships per selected Media item.
+It verifies native Media tags in active Media-embed formats without running
+filters, skipping individual values or summaries over 128 KiB. It also
+checks up to 250 Paragraph items directly attached to pages for visible
+Media references and embeds. Each match requires the current host revision,
+the referenced Paragraph revision, matching translations and readable
+fields. Results show the host field and omit raw index entries.
+
+Shared layout defaults, deeper nesting, unsupported text and non-default
+page revisions are outside this report. A missing row can also reflect
+access restrictions, stale or incomplete indexing, or the limits above.
+Review other possible uses before deleting Media. These checks run only
+in the report and add no work to ordinary page views.
 
 ## Extend
 
@@ -69,3 +125,18 @@ with cache metadata and attach viewer libraries only when needed.
 
 GPL-2.0-or-later. Report issues in the
 [project queue](https://git.drupalcode.org/project/visualizations/-/work_items).
+
+## Optional audit and connector features
+
+The base module works without a connector, MCP Sentinel or Audit Chain.
+Both features below are off by default. Leave them disabled on sites that
+have no approval for the corresponding integration.
+
+- Use [Audit Chain](modules/visualizations_audit_chain/README.md) to record changes to Visualization Media.
+  This operates within Drupal and works without MCP.
+- Use the [read-only MCP tool](modules/visualizations_mcp/README.md) to list installed providers and bounded item counts.
+  Enable this only on approved sites with MCP Sentinel governance, a
+  verified identity, explicit read permissions and a connector mapping.
+
+Neither feature grants roles automatically. Review the requirements and
+privacy settings for each feature separately before enabling it.
