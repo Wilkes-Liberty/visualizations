@@ -8,6 +8,7 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\content_moderation\ContentModerationState;
 use Drupal\content_moderation\ModerationInformationInterface;
 use Drupal\content_moderation\StateTransitionValidationInterface;
+use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\Exception\FileExistsException;
 use Drupal\Core\File\FileExists;
@@ -48,6 +49,7 @@ final class ImportForm extends FormBase {
     protected KeyValueFactoryInterface $records,
     protected InspectionQueue $queue,
     protected TimeInterface $clock,
+    protected DateFormatterInterface $dates,
   ) {}
 
   /**
@@ -65,6 +67,7 @@ final class ImportForm extends FormBase {
       $container->get('keyvalue'),
       $container->get('visualizations_package.inspections'),
       $container->get('datetime.time'),
+      $container->get('date.formatter'),
     );
   }
 
@@ -105,6 +108,13 @@ final class ImportForm extends FormBase {
           '@crs' => $preview['crs'],
         ])
         : $this->t('The model will be saved as one self-contained glTF file.');
+      $form['deadline'] = [
+        '#prefix' => '<p>',
+        '#markup' => $this->t('Save the draft before @deadline. After that, upload the package again for a new review.', [
+          '@deadline' => $this->dates->format($preview['expires'], 'custom', 'Y-m-d H:i:s T'),
+        ]),
+        '#suffix' => '</p>',
+      ];
       $form['name'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Media name'),

@@ -164,7 +164,10 @@ final class ImportTest extends MediaKernelTestBase {
     $this->assertNoMedia();
     // Drupal caches a form object between preview and confirmation.
     $form = unserialize(serialize($form), ['allowed_classes' => [ImportForm::class]]);
-    $this->assertArrayHasKey('alternative', $form->buildForm([], $state));
+    $review = $form->buildForm([], $state);
+    $this->assertArrayHasKey('alternative', $review);
+    $deadline = $state->get('preview')['expires'];
+    $this->assertStringContainsString($this->container->get('date.formatter')->format($deadline, 'custom', 'Y-m-d H:i:s T'), (string) $review['deadline']['#markup']);
     $state->setValue('name', 'Single triangle')->setValue('alternative', 'A flat triangular surface.');
     $form->submitForm($build, $state);
     $items = Media::loadMultiple();
@@ -310,6 +313,7 @@ final class ImportTest extends MediaKernelTestBase {
     $state = new FormState();
     $review = $form->buildForm([], $state);
     $this->assertArrayHasKey('alternative', $review);
+    $this->assertStringContainsString($this->container->get('date.formatter')->format($ready['expires'], 'custom', 'Y-m-d H:i:s T'), (string) $review['deadline']['#markup']);
     $state->setValue('name', 'Large model')->setValue('alternative', 'Overlaid triangles.');
     $state->setUserInput(['ticket' => 'stale']);
     $form->submitForm($build, $state);
