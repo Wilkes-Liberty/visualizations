@@ -274,4 +274,30 @@ final class PublicVisualizationTest extends KernelTestBase {
     $this->assertSame([], $this->container->get('visualizations.catalog')->options());
   }
 
+  /**
+   * Empty or restricted series never reach the native table.
+   */
+  public function testEmptyRestrictedAndIndependentCharts(): void {
+    $this->assertFalse($this->container->get('module_handler')->moduleExists('charts'));
+    $this->assertFalse(PublicItem::approved('empty', ['rows' => []] + self::CHART));
+    $this->config('visualizations_providers.settings')->set('items.empty', [
+      'kind' => 'chart',
+      'title' => 'Empty',
+      'attribution' => 'None',
+      'approved' => TRUE,
+      'unit' => 'km',
+      'rows' => [],
+    ])->save();
+    $this->assertSame([], $this->container->get('visualizations.catalog')->options());
+    $restricted = self::CHART;
+    $restricted['rows'][0]['value'] = '-2';
+    $this->assertFalse(PublicItem::approved('secret', $restricted));
+    $this->config('visualizations_providers.settings')->set('items.secret', $restricted)->save();
+    $exported = $this->config('visualizations_providers.settings')->get('items.secret');
+    $this->assertSame('-2', $exported['rows'][0]['value']);
+    $build = $this->container->get('visualizations.catalog')->render('public_visualization/secret', 'Restricted values omitted.', 'immediate');
+    $this->assertSame('Restricted values omitted.', $build['fallback']['#plain_text']);
+    $this->assertStringNotContainsString('-2', (string) $this->container->get('renderer')->renderRoot($build));
+  }
+
 }

@@ -1,0 +1,51 @@
+<?php
+
+/**
+ * @file
+ * Registers a typed third-party provider for contract tests.
+ */
+
+/**
+ * Returns licensed fixture metadata keyed by stable item ID.
+ *
+ * @return array<string, array<string, mixed>>
+ *   Public fields only. No HTML, scripts, credentials or private paths.
+ */
+function visualizations_contract_test_items(): array {
+  $items = [];
+  foreach (['districts' => 'map.json', 'marker' => 'model.json'] as $id => $file) {
+    $path = dirname(__FILE__) . '/fixtures/' . $file;
+    $data = json_decode((string) file_get_contents($path), TRUE);
+    if (is_array($data)) {
+      $items[$id] = $data;
+    }
+  }
+  return $items;
+}
+
+/**
+ * Implements hook_visualizations_info().
+ */
+function visualizations_contract_test_visualizations_info(): array {
+  $withdrawn = \Drupal::state()->get('visualizations_contract_test.withdrawn', []);
+  $count = (int) \Drupal::state()->get('visualizations_contract_test.provider_count', 1);
+  $catalog = [];
+  foreach (visualizations_contract_test_items() as $id => $item) {
+    if (!in_array($id, $withdrawn, TRUE)) {
+      $catalog[$id] = [
+        'label' => $item['title'],
+        'configuration' => ['item' => $id],
+      ];
+    }
+  }
+  $providers = [];
+  for ($index = 0; $index < $count; $index++) {
+    $id = $index === 0 ? 'contract_visualization' : 'contract_visualization_' . $index;
+    $providers[$id] = [
+      'block' => 'contract_visualization',
+      'items' => $catalog,
+      'tags' => ['visualizations_contract_test'],
+    ];
+  }
+  return $providers;
+}

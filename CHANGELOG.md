@@ -1,5 +1,21 @@
 # Visualizations changes
 
+## 1.0.0-beta1 (candidate)
+
+Document the 1.x provider compatibility policy and pin a third-party
+contract for maps and 3D items. Reuse one Media item on a second host
+through the field widget and formatter without leaking pending
+translations. Filter the layout inventory by language. Release MapLibre
+WebGL contexts when a placement closes. Help remains usable without Tour.
+
+Rebuild Drupal caches after updating. The update requires no new
+permissions or configuration. See issues
+[#1](https://git.drupalcode.org/project/visualizations/-/work_items/1)
+through
+[#11](https://git.drupalcode.org/project/visualizations/-/work_items/11)
+for remaining qualification work. This candidate does not close those
+issues.
+
 ## 1.0.0-alpha3
 
 Immediate and queued ZIP previews now show the deadline and time zone for saving a draft. An expired preview still requires a fresh upload.

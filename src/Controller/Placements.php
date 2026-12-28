@@ -43,9 +43,13 @@ class Placements extends ControllerBase {
       $types[$provider['block']] = (string) $provider['label'];
     }
     natcasesort($types);
+    $languages = [];
+    foreach ($this->languageManager()->getLanguages() as $id => $language) {
+      $languages[$id] = $language->getName();
+    }
     $build['#cache']['max-age'] = 0;
-    $build['scope'] = ['#plain_text' => $this->t('Find visualization blocks in custom layouts on individual pages. Shared layout defaults and media references are excluded.')];
-    $build['filters'] = $this->formBuilder()->getForm(new Filters($types));
+    $build['scope'] = ['#plain_text' => $this->t('Find visualization blocks in custom layouts on individual pages. Shared layout defaults, historical revisions and media references are excluded.')];
+    $build['filters'] = $this->formBuilder()->getForm(new Filters($types, count($languages) > 1 ? $languages : []));
     $table = 'node__layout_builder__layout';
     if (!$types || !$this->database->schema()->tableExists($table)) {
       $build['empty'] = ['#markup' => $this->t('<p>No visualization layouts yet. Check the Library for available providers.</p>')];
@@ -58,7 +62,14 @@ class Placements extends ControllerBase {
     $nodes = $this->database->select('node_field_data', 'content');
     $nodes->addTag('node_access')->addMetaData('base_table', 'node_field_data');
     $nodes->innerJoin($table, 'layouts', 'layouts.entity_id = content.nid AND layouts.revision_id = content.vid');
-    $nodes->condition('layouts.deleted', 0)->condition('content.default_langcode', 1);
+    $nodes->condition('layouts.deleted', 0);
+    $langcode = (string) $request->query->get('langcode', '');
+    if ($langcode !== '' && isset($languages[$langcode])) {
+      $nodes->condition('content.langcode', $langcode);
+    }
+    else {
+      $nodes->condition('content.default_langcode', 1);
+    }
     $title = trim($request->query->get('title', ''));
     if ($title !== '') {
       $nodes->condition('content.title', '%' . $this->database->escapeLike($title) . '%', 'LIKE');
@@ -80,13 +91,13 @@ class Placements extends ControllerBase {
     /** @var \Drupal\Core\Database\Query\PagerSelectExtender $pager */
     $pager = $nodes->extend(PagerSelectExtender::class);
     $pager->limit(25);
-    return $build + $this->rows($pager->execute()->fetchCol(), $types);
+    return $build + $this->rows($pager->execute()->fetchCol(), $types, $langcode !== '' && isset($languages[$langcode]) ? $langcode : NULL);
   }
 
   /**
    * Checks page access and exposes only registered component labels.
    */
-  protected function rows(array $ids, array $types = []): array {
+  protected function rows(array $ids, array $types = [], ?string $langcode = NULL): array {
     $header = ['title' => $this->t('Page')];
     if ($types) {
       $header['type'] = $this->t('Visualization type');
@@ -96,15 +107,16 @@ class Placements extends ControllerBase {
     $table = [
       '#type' => 'table',
       '#header' => $header,
-      '#empty' => $this->t('No visible pages match these filters. Try another title or visualization type.'),
+      '#empty' => $this->t('No visible pages match these filters. Try another title, visualization type or language.'),
     ];
     foreach ($this->entityTypeManager()->getStorage('node')->loadMultiple($ids) as $node) {
-      if (!$node->access('view') || !$node->get('title')->access('view')) {
+      $display = $langcode && $node->hasTranslation($langcode) ? $node->getTranslation($langcode) : $node;
+      if (!$display->access('view') || !$display->get('title')->access('view')) {
         continue;
       }
-      $row = ['title' => $node->toLink()->toRenderable()];
+      $row = ['title' => $display->toLink(options: ['language' => $display->language()])->toRenderable()];
       if ($types) {
-        $layout = $node->hasField('layout_builder__layout') ? $node->get('layout_builder__layout') : NULL;
+        $layout = $display->hasField('layout_builder__layout') ? $display->get('layout_builder__layout') : NULL;
         if (!$layout instanceof SectionListInterface) {
           continue;
         }
@@ -122,8 +134,8 @@ class Placements extends ControllerBase {
         }
         $row['type'] = ['#plain_text' => implode(', ', $labels)];
       }
-      $row['status'] = ['#plain_text' => $node->isPublished() ? $this->t('Published') : $this->t('Unpublished')];
-      $links = array_filter($this->operations($node), static fn(array $link) => $link['url']->access());
+      $row['status'] = ['#plain_text' => $display->isPublished() ? $this->t('Published') : $this->t('Unpublished')];
+      $links = array_filter($this->operations($display), static fn(array $link) => $link['url']->access());
       $row['actions'] = ['#type' => 'operations', '#links' => $links];
       $table[$node->id()] = $row;
     }

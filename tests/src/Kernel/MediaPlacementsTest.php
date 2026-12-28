@@ -169,6 +169,21 @@ final class MediaPlacementsTest extends KernelTestBase {
     self::assertStringNotContainsString('Unpublished reference', $html);
     self::assertStringNotContainsString('Draft-only reference', $html);
 
+    $moved = Node::load($direct->id());
+    $moved->set('field_map_reference', []);
+    $moved->save();
+    $movedHtml = $this->report($media);
+    self::assertStringNotContainsString('Visible English reference', $movedHtml);
+    self::assertStringContainsString('Visible French reference', $movedHtml);
+    $moved->getTranslation('fr')->set('field_map_reference', [])->save();
+    self::assertStringNotContainsString('Visible French reference', $this->report($media));
+    $this->node('Host after move', ['field_map_reference' => $media->id()]);
+    self::assertStringContainsString('Host after move', $this->report($media));
+    $deleted = $this->node('Host to delete', ['field_map_reference' => $media->id()]);
+    self::assertStringContainsString('Host to delete', $this->report($media));
+    $deleted->delete();
+    self::assertStringNotContainsString('Host to delete', $this->report($media));
+
     $media->setNewRevision(TRUE);
     $media->setUnpublished()->save();
     $this->expectException(NotFoundHttpException::class);

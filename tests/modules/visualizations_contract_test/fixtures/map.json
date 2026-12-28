@@ -1,0 +1,9 @@
+{
+  "kind": "map",
+  "title": "District trails",
+  "attribution": "Public domain survey",
+  "tiles": "/tiles/trails",
+  "latitude": "45.6",
+  "longitude": "-120.6",
+  "zoom": 8
+}

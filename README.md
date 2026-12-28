@@ -110,18 +110,33 @@ the referenced Paragraph revision, matching translations and readable
 fields. Results show the host field and omit raw index entries.
 
 Shared layout defaults, deeper nesting, unsupported text and non-default
-page revisions are outside this report. A missing row can also reflect
-access restrictions, stale or incomplete indexing, or the limits above.
-Review other possible uses before deleting Media. These checks run only
-in the report and add no work to ordinary page views.
+page revisions are outside this report. Historical Layout Builder revisions,
+including drafts that were later discarded, cannot be counted. A missing
+row can also reflect access restrictions, stale or incomplete indexing, or
+the limits above. Review other possible uses before deleting Media. These
+checks run only in the report and add no work to ordinary page views.
+
+When more than one language is installed, the layout inventory can filter
+by language. The default search uses each page's default language. Media
+placement tables still group current translations of each host.
 
 ## Build a provider
 
 Register a block with `hook_visualizations_info()`. See [the API examples](visualizations.api.php)
-for the item format and override example. Only register public catalog labels.
-Keep provider keys stable, supply cache tags for approvals, and honor the
-alternative, inherit, request and immediate settings. Return render arrays
-with cache metadata and attach viewer libraries only when needed.
+for the item format, override example and 1.x compatibility policy. Only
+register public catalog labels. Keep provider keys stable, supply cache tags
+for approvals, and honor the alternative, inherit, request and immediate
+settings. Return render arrays with cache metadata and attach viewer
+libraries only when needed. Optional `publicData()` implementations must
+return the documented fields for maps and models without scripts or HTML.
+The contract test module under `tests/modules/visualizations_contract_test`
+pins one licensed map fixture and one glTF fixture.
+
+Help under **Help → Setting up a visualization library** works with or
+without the optional Tour module. The base module does not require
+[Charts](https://www.drupal.org/project/charts); the shipped chart provider
+renders an accessible table. Evaluate that project independently if you
+need a different engine.
 
 ## Maintainers
 

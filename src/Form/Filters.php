@@ -12,9 +12,9 @@ use Drupal\Core\Url;
 final class Filters extends FormBase {
 
   /**
-   * Constructs the form with the installed providers.
+   * Constructs the form with the installed providers and languages.
    */
-  public function __construct(protected array $types = []) {}
+  public function __construct(protected array $types = [], protected array $languages = []) {}
 
   /**
    * {@inheritdoc}
@@ -44,6 +44,16 @@ final class Filters extends FormBase {
       '#empty_option' => $this->t('All types'),
       '#default_value' => $query->get('type', ''),
     ];
+    if ($this->languages) {
+      $form['langcode'] = [
+        '#type' => 'select',
+        '#title' => $this->t('Language'),
+        '#description' => $this->t('Choose one language to search translated page titles. Select All languages to use the default language of each page.'),
+        '#options' => $this->languages,
+        '#empty_option' => $this->t('All languages'),
+        '#default_value' => $query->get('langcode', ''),
+      ];
+    }
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['apply'] = [
       '#type' => 'submit',
@@ -63,7 +73,8 @@ final class Filters extends FormBase {
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $query['title'] = trim($form_state->getValue('title'));
     $query['type'] = $form_state->getValue('type');
-    $form_state->setRedirect('visualizations.placements', [], ['query' => array_filter($query, static fn($value) => $value !== '')]);
+    $query['langcode'] = $form_state->getValue('langcode');
+    $form_state->setRedirect('visualizations.placements', [], ['query' => array_filter($query, static fn($value) => $value !== '' && $value !== NULL)]);
   }
 
 }
