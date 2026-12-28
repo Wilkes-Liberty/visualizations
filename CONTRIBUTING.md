@@ -27,3 +27,16 @@ Keep credentials, user data and private site details out of reports.
 4. Open a pull request against `1.x`. Link the Drupal.org issue, explain
    the change and record what you tested. Include upgrade steps for changes
    to saved configuration. Drupal.org runs the full module pipeline.
+
+## Verification and mirroring
+
+GitHub handles pull request review and repository policy. Drupal.org runs
+the module tests and coding standards checks. For a pull request, link
+the Drupal.org pipeline for the same commit or record which checks remain
+outstanding. A passing run on an earlier commit does not cover a new change.
+
+After an approved merge, fetch the current GitHub branch and push only the
+reviewed commit to the corresponding Drupal.org branch. Check for divergence
+first. Stop if the update would require a force push. Confirm both branch
+tips match and inspect the Drupal.org pipeline for that revision before
+packaging. Publish release tags separately.
