@@ -509,6 +509,7 @@ final class ImportTest extends MediaKernelTestBase {
     $storage = $this->container->get('entity_type.manager')->getStorage('media');
     $current = $storage->loadUnchanged($media->id());
     $latest = $storage->loadRevision($storage->getLatestRevisionId($media->id()));
+    $this->assertInstanceOf(Media::class, $latest);
     $replacement = $latest->get($this->fieldName)->entity;
     $this->assertInstanceOf(File::class, $replacement);
     $this->assertTrue($current->isPublished());
@@ -542,6 +543,7 @@ final class ImportTest extends MediaKernelTestBase {
     $this->assertFalse($original->access('download', $observer));
     $this->assertTrue($replacement->access('download', $observer));
     $revert = $storage->loadRevision($media->getRevisionId());
+    $this->assertInstanceOf(Media::class, $revert);
     $revert->setNewRevision(TRUE);
     $revert->set('moderation_state', 'published');
     $revert->save();

@@ -51,6 +51,9 @@ final class InspectionQueue {
 
   /**
    * Refuses changed ownership, identity, storage or usage status.
+   *
+   * @throws \RuntimeException
+   *   The file cannot safely be inspected or deleted by this queue.
    */
   private function load(int $fid, int $uid, ?string $uuid): FileInterface {
     $file = $this->entities->getStorage('file')->loadUnchanged($fid);

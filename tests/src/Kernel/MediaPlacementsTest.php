@@ -21,6 +21,7 @@ use Drupal\user\Entity\Role;
 use Drupal\visualizations\Controller\MediaPlacements;
 use Drupal\visualizations\Plugin\EntityReferenceSelection\ReportMediaSelection;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -32,6 +33,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * @group visualizations
  */
 #[Group('visualizations')]
+#[RunTestsInSeparateProcesses]
 final class MediaPlacementsTest extends KernelTestBase {
 
   /**

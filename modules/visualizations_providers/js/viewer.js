@@ -66,7 +66,7 @@
         source,
       )
     ) {
-      return source + '?:embed=yes&:showVizHome=no';
+      return `${source}?:embed=yes&:showVizHome=no`;
     }
     if (
       kind === 'powerbi' &&
@@ -140,15 +140,13 @@
         const lat = Number(data.latitude);
         const lng = Number(data.longitude);
         const zoom = Number(data.zoom);
-        if (
-          !(
-            Math.abs(lat) <= 85 &&
-            Math.abs(lng) <= 180 &&
-            Number.isInteger(zoom) &&
-            zoom >= 0 &&
-            zoom <= 18
-          )
-        ) {
+        const validPosition =
+          Math.abs(lat) <= 85 &&
+          Math.abs(lng) <= 180 &&
+          Number.isInteger(zoom) &&
+          zoom >= 0 &&
+          zoom <= 18;
+        if (!validPosition) {
           throw new Error('Invalid map position.');
         }
         status.textContent = Drupal.t('Loading map…');
@@ -156,7 +154,7 @@
         if (session !== current) {
           return;
         }
-        const tiles = local(data.tiles.slice(1)) + '/{z}/{x}/{y}.png';
+        const tiles = `${local(data.tiles.slice(1))}/{z}/{x}/{y}.png`;
         const canvas = document.createElement('div');
         canvas.className = 'public-visualization__canvas';
         canvas.setAttribute('role', 'region');
@@ -205,8 +203,9 @@
 
   Drupal.behaviors.publicVisualizations = {
     attach(context) {
-      once('public-visualizations', targets(context), context)
-        .forEach(activate);
+      once('public-visualizations', targets(context), context).forEach(
+        activate,
+      );
     },
     detach(context, settings, trigger) {
       if (trigger === 'unload') {

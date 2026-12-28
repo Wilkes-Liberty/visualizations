@@ -242,7 +242,7 @@ final class ImportForm extends FormBase {
       $storage->resetCache([$id]);
       $latest = $storage->getLatestRevisionId($id);
       $media = $latest ? $storage->loadRevision($latest) : NULL;
-      if (!$media || ($revision !== NULL && $revision !== (int) $latest)
+      if (!$media instanceof MediaInterface || ($revision !== NULL && $revision !== (int) $latest)
         || $media->bundle() !== $type->id() || !$media->access('view', $account)
         || (!$media->isDefaultRevision() && !$media->access('view revision', $account))
         || !$media->access('update', $account) || count($media->getTranslationLanguages()) !== 1) {

@@ -13,6 +13,7 @@ use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Form\FormState;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\filter\FilterFormatInterface;
 use Drupal\layout_builder\SectionListInterface;
@@ -58,7 +59,7 @@ final class MediaPlacements extends ControllerBase {
       $container->get('entity_field.manager'),
       $container->get('entity.repository'),
       $container->get('current_user'),
-      $container->has('entity_usage.usage') ? $container->get('entity_usage.usage') : NULL,
+      $container->get('entity_usage.usage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
       $container->get('database'),
     );
   }
@@ -99,7 +100,9 @@ final class MediaPlacements extends ControllerBase {
       return $build;
     }
 
-    $build['filter'] = $this->formBuilder()->getForm(MediaPlacementFilter::class, $bundles, $media);
+    $form_state = new FormState();
+    $form_state->addBuildInfo('args', [$bundles, $media]);
+    $build['filter'] = $this->formBuilder()->buildForm(MediaPlacementFilter::class, $form_state);
     if ($media instanceof MediaInterface) {
       $build['direct'] = $this->table(
         (string) $this->t('Direct Media field placements'),

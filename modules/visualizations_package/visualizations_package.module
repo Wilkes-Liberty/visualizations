@@ -44,7 +44,7 @@ function visualizations_package_media_presave(MediaInterface $media): void {
     $uri = $file instanceof FileInterface ? $file->getFileUri() : NULL;
     $record = $uri ? \Drupal::keyValue('visualizations_package')->get($uri) : NULL;
     if (!$record || $record['media'] !== $media->uuid() || $record['file'] !== $file->uuid()
-      || count($items) !== 1 || trim((string) $items->description) === '') {
+      || count($items) !== 1 || trim((string) ($items->getValue()[0]['description'] ?? '')) === '') {
       throw new EntityStorageException('Import a verified visualization package with a text alternative.');
     }
   }

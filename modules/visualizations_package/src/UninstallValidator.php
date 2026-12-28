@@ -32,7 +32,7 @@ final class UninstallValidator implements ModuleUninstallValidatorInterface {
       ->condition('uri', 'private://visualization-intake/', 'STARTS_WITH')
       ->condition('uri', 'private://visualization-packages/', 'STARTS_WITH'));
     return $query->range(0, 1)->execute()
-      ? [$this->t('Migrate retained packages and clear temporary uploads before uninstalling')]
+      ? [(string) $this->t('Migrate retained packages and clear temporary uploads before uninstalling')]
       : [];
   }
 
