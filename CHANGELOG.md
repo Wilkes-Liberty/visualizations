@@ -1,37 +1,27 @@
 # Visualizations changes
 
-## 1.0.0-rc1 (candidate)
-
-Qualify Drupal 10.3 and 11 labs with reusable harness scripts. Rehearse
-populated upgrades from alpha1, alpha2 and alpha3, including a second
-configuration import and rollback to alpha3. Headless Chromium checks
-cover a 320px layout, keyboard use, reduced motion, scriptless pages,
-failed map assets, French UI labels and MapLibre WebGL cleanup. Optional
-Charts, Entity Usage, Tool API, MCP Sentinel and Audit Chain are installed
-in the lab when Composer can resolve them so those tests run instead of
-skipping. The package requirements hook uses the Drupal 11
-LegacyRequirementsHook attribute. Native chart markup stays in place when
-Charts is enabled on Drupal 10.3.
-
-Rebuild Drupal caches after updating. The update requires no new
-permissions or configuration. Public work items 1–11 remain open for
-external-only checks that this environment cannot perform.
-
-## 1.0.0-beta1 (candidate)
+## 1.0.0-beta1
 
 Document the 1.x provider compatibility policy and pin a third-party
 contract for maps and 3D items. Reuse one Media item on a second host
 through the field widget and formatter without leaking pending
-translations. Filter the layout inventory by language. Release MapLibre
-WebGL contexts when a placement closes. Help remains usable without Tour.
+translations. Filter the layout inventory by language. The default filter
+uses each page’s original language. Closing a placement releases its
+MapLibre WebGL context. Help works without the optional
+[Tour](https://www.drupal.org/project/tour) module.
+
+Maps respect the visitor’s reduced motion preference. Charts retain their
+native markup on Drupal 10.3 when [Charts](https://www.drupal.org/project/charts)
+is enabled. The test suite now covers upgrades from all three alphas,
+configuration imports, rollback, keyboard navigation and scriptless pages.
 
 Rebuild Drupal caches after updating. The update requires no new
 permissions or configuration. See issues
 [#1](https://git.drupalcode.org/project/visualizations/-/work_items/1)
 through
 [#11](https://git.drupalcode.org/project/visualizations/-/work_items/11)
-for remaining qualification work. This candidate does not close those
-issues.
+for remaining qualification work. This release leaves those
+issues open.
 
 ## 1.0.0-alpha3
 
