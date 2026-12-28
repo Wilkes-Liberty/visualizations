@@ -108,10 +108,13 @@ alternative useful when frames, scripts or cookies are blocked.
 Run the Drupal PHPUnit tests in `tests/src/Kernel`. From this module’s
 directory, run `node --test tests/js/viewer.test.mjs`.
 The JavaScript tests use local doubles for the browser and SDKs.
-They make no provider calls. For each enabled provider, also verify an
-authorized real item in a test site, inspect network requests before and
-after activation and confirm both opening and closing with the keyboard.
-Withdraw the item and verify existing placements again after caching.
+They make no provider calls. `tests/harness/run-playwright.sh` runs the
+same placements in headless Chromium at 320px, with keyboard only, reduced
+motion, JavaScript disabled, a failed SDK, a second language and MapLibre
+WebGL cleanup. For each enabled provider, also verify an authorized real
+item in a test site, inspect network requests before and after activation
+and confirm both opening and closing with the keyboard. Withdraw the item
+and verify existing placements again after caching.
 
 ## Approved metadata and individual review
 

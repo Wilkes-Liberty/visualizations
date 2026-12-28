@@ -12,6 +12,12 @@
     maplibre: 'libraries/maplibre-gl/dist/maplibre-gl',
   };
 
+  function reduceMotion() {
+    return Boolean(
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,
+    );
+  }
+
   // A site installed below the domain root needs its Drupal base directory.
   function local(path) {
     const url = new URL(
@@ -174,7 +180,12 @@
         canvas.setAttribute('aria-label', data.title);
         stage.append(canvas);
         if (kind === 'leaflet') {
-          map = window.L.map(canvas, { scrollWheelZoom: false });
+          map = window.L.map(canvas, {
+            scrollWheelZoom: false,
+            fadeAnimation: !reduceMotion(),
+            zoomAnimation: !reduceMotion(),
+            markerZoomAnimation: !reduceMotion(),
+          });
           map.setView([lat, lng], zoom);
           window.L.tileLayer(tiles, { maxZoom: 18 })
             .on('tileerror', fail)
@@ -187,6 +198,7 @@
             zoom,
             maxZoom: 18,
             scrollZoom: false,
+            fadeDuration: reduceMotion() ? 0 : 300,
             style: {
               version: 8,
               sources: {

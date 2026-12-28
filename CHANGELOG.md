@@ -1,5 +1,22 @@
 # Visualizations changes
 
+## 1.0.0-rc1 (candidate)
+
+Qualify Drupal 10.3 and 11 labs with reusable harness scripts. Rehearse
+populated upgrades from alpha1, alpha2 and alpha3, including a second
+configuration import and rollback to alpha3. Headless Chromium checks
+cover a 320px layout, keyboard use, reduced motion, scriptless pages,
+failed map assets, French UI labels and MapLibre WebGL cleanup. Optional
+Charts, Entity Usage, Tool API, MCP Sentinel and Audit Chain are installed
+in the lab when Composer can resolve them so those tests run instead of
+skipping. The package requirements hook uses the Drupal 11
+LegacyRequirementsHook attribute. Native chart markup stays in place when
+Charts is enabled on Drupal 10.3.
+
+Rebuild Drupal caches after updating. The update requires no new
+permissions or configuration. Public work items 1–11 remain open for
+external-only checks that this environment cannot perform.
+
 ## 1.0.0-beta1 (candidate)
 
 Document the 1.x provider compatibility policy and pin a third-party

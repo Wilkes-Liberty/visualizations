@@ -12,6 +12,7 @@ maplibregl
 natcasesort
 nord
 pgsql
+playwright
 powerbi
 primem
 rescanned
