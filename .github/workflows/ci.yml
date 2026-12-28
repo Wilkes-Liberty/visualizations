@@ -47,6 +47,6 @@ jobs:
           BROWSERTEST_OUTPUT_DIRECTORY: ${{ runner.temp }}/browser-output
         run: |
           mkdir -p "$BROWSERTEST_OUTPUT_DIRECTORY" web/sites/default/files
-          php -S 127.0.0.1:8080 -t web web/.ht.router.php &
+          php -S 127.0.0.1:8080 -t web "$PWD/web/.ht.router.php" &
           trap 'kill "$!"' EXIT
-          vendor/bin/phpunit -c web/core/phpunit.xml.dist web/modules/contrib/visualizations/tests/src
+          vendor/bin/phpunit -c "$PWD/web/core/phpunit.xml.dist" web/modules/contrib/visualizations/tests/src
