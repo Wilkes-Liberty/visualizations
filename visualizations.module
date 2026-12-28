@@ -2,15 +2,16 @@
 
 /**
  * @file
- * Connects the optional ArcGIS block to the visualization library.
+ * Registers Media placements and the optional ArcGIS catalog.
  */
 
 /**
  * Implements hook_visualizations_info().
  */
 function visualizations_visualizations_info(): array {
+  $providers = ['visualizations_media' => []];
   if (!\Drupal::moduleHandler()->moduleExists('arcgis')) {
-    return [];
+    return $providers;
   }
   $config = \Drupal::config('arcgis.settings');
   $provider = [
@@ -25,5 +26,5 @@ function visualizations_visualizations_info(): array {
       'configuration' => ['portal_id' => $id],
     ];
   }
-  return ['arcgis_item' => $provider];
+  return $providers + ['arcgis_item' => $provider];
 }

@@ -1,0 +1,10 @@
+visualizations_package.import:
+  path: '/admin/content/visualizations/import'
+  defaults:
+    _form: '\Drupal\visualizations_package\Form\ImportForm'
+    _title: 'Import a visualization package'
+  requirements:
+    _permission: 'import visualization packages'
+    _user_is_logged_in: 'TRUE'
+  options:
+    no_cache: true

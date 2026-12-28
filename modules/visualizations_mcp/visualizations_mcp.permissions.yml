@@ -1,0 +1,4 @@
+use visualizations mcp:
+  title: 'Use Visualizations MCP read tools'
+  description: 'List installed visualization provider identifiers and approved catalog counts. This does not authorize rendering.'
+  restrict access: true

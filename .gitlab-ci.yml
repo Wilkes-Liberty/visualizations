@@ -10,3 +10,42 @@ variables:
   OPT_IN_TEST_PREVIOUS_MAJOR: '1'
   _AUTORUN_PREVIOUS_MAJOR: 'all'
   CORE_PREVIOUS_PHP_MIN: '8.3'
+
+# Supply pinned sources to static analysis only. Keep the site independent
+# of optional providers and avoid executing provider installation scripts.
+phpstan:
+  before_script:
+    - |
+      cd "$DRUPAL_PROJECT_FOLDER"
+      types=$(mktemp -d)
+      cp phpstan.neon.dist phpstan.neon
+      printf '\n  scanDirectories:\n' >> phpstan.neon
+      scan_project() {
+        project=$1
+        revision=$2
+        dest="$types/$project"
+        git init --quiet "$dest"
+        git -C "$dest" fetch --quiet --depth=1 "https://git.drupalcode.org/project/$project.git" "$revision"
+        git -C "$dest" checkout --quiet --detach "$revision"
+        test -d "$dest/src"
+        for folder in "$dest"/src "$dest"/modules/*/src; do
+          if test -d "$folder"; then
+            printf '    - %s\n' "$folder" >> phpstan.neon
+          fi
+        done
+      }
+      scan_project audit_chain c33cc56d9e09a3b2f94d430011503b45f674c148
+      scan_project tool 24c8974d0c7d6a1a3c86bcdbf908ea2e7bc5266a
+      scan_project mcp_sentinel f39f857c8792e4146db8a11875e16cc93d51529c
+      # PHPUnit 9 discovers docblocks. Check the parallel PHPUnit 11 attributes too.
+      if test ! -d "$CI_PROJECT_DIR/vendor/phpunit/phpunit/src/Framework/Attributes"; then
+        curl -fsSL --retry 3 https://codeload.github.com/sebastianbergmann/phpunit/tar.gz/c14b3145a2fcfa5dd9b25ee999ce2ba5933adf6f -o "$types/tests.tar.gz"
+        mkdir "$types/tests"
+        tar xzf "$types/tests.tar.gz" --strip-components=1 -C "$types/tests"
+        printf '    - %s/tests/src/Framework/Attributes\n' "$types" >> phpstan.neon
+      fi
+      scan_project arcgis 917955bb5120b067f0d4dcfaafd599b1a3d29c32
+      scan_project models_3d c69ffde196fb5aad6a86222b4a14f6e619bad3e4
+      scan_project upload_guard 63f566c61d8e01ab9f445c024b54fc5c4ea4d289
+      scan_project clamav 2e99961314b1d8cbd02ddd5114c30934d3413c50
+      scan_project entity_usage e85993928b7c0bde8970660d7926c5ca87754856

@@ -1,0 +1,9 @@
+services:
+  visualizations_package.uninstall_validator:
+    class: Drupal\visualizations_package\UninstallValidator
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: module_install.uninstall_validator }
+  visualizations_package.inspections:
+    class: Drupal\visualizations_package\InspectionQueue
+    arguments: ['@database', '@entity_type.manager', '@current_user', '@lock', '@upload_guard.package', '@datetime.time']

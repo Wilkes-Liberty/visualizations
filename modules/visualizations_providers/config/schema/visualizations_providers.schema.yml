@@ -1,0 +1,68 @@
+visualizations_providers.settings:
+  type: config_object
+  label: 'Public visualization catalog'
+  mapping:
+    items:
+      type: sequence
+      label: 'Visualizations'
+      sequence:
+        type: mapping
+        label: 'Public visualization'
+        mapping:
+          approved:
+            type: boolean
+            label: 'Approved for public display'
+          title:
+            type: label
+            label: 'Title'
+          kind:
+            type: string
+            label: 'Provider'
+          attribution:
+            type: label
+            label: 'Source and attribution'
+          match_legacy:
+            type: boolean
+            label: 'Offer matching reports for individual review'
+          source:
+            type: string
+            label: 'Public report URL'
+          unit:
+            type: label
+            label: 'Unit'
+          rows:
+            type: sequence
+            label: 'Chart observations'
+            sequence:
+              type: mapping
+              label: 'Observation'
+              mapping:
+                label:
+                  type: label
+                  label: 'Category'
+                value:
+                  type: string
+                  label: 'Value'
+          tiles:
+            type: string
+            label: 'Local tile directory'
+          latitude:
+            type: string
+            label: 'Latitude'
+          longitude:
+            type: string
+            label: 'Longitude'
+          zoom:
+            type: integer
+            label: 'Initial zoom'
+
+block.settings.public_visualization:
+  type: block_settings
+  label: 'Approved visualization'
+  mapping:
+    item:
+      type: string
+      label: 'Item key'
+    alternative:
+      type: text
+      label: 'Text alternative'

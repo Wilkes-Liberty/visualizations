@@ -1,0 +1,50 @@
+{#
+/**
+ * @file
+ * Presents an approved public visualization with a persistent alternative.
+ */
+#}
+<figure class="public-visualization">
+  <figcaption><strong>{{ item.title }}</strong></figcaption>
+  <p>{{ alternative }}</p>
+  {% if item.kind == 'chart' %}
+    <table>
+      <caption>{{ item.title }} ({{ item.unit }})</caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'Category'|t }}</th>
+          <th scope="col">{{ 'Value'|t }} ({{ item.unit }})</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in item.rows %}
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            <td><meter aria-hidden="true" min="0" max="{{ maximum }}" value="{{ row.value }}"></meter> {{ row.value }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% elseif available %}
+    {% set report = item.kind in ['tableau', 'powerbi'] %}
+    <div data-public-viewer="{{ item.kind }}" data-title="{{ item.title }}"
+      {% if report %}
+        data-source="{{ item.source }}"
+      {% else %}
+        data-tiles="{{ item.tiles }}" data-latitude="{{ item.latitude }}" data-longitude="{{ item.longitude }}" data-zoom="{{ item.zoom }}"
+      {% endif %}>
+      {% if report %}
+        {% set provider = item.kind == 'tableau' ? 'Tableau Public' : 'Microsoft Power BI' %}
+        <p>{% trans %}Opening this report shares your IP address and browser information with {{ provider }}. The provider may set cookies.{% endtrans %}</p>
+      {% endif %}
+      <button type="button" hidden aria-expanded="false">
+        {{ report ? 'Open external report'|t : 'Open interactive map'|t }}
+      </button>
+      <div class="public-visualization__stage" hidden></div>
+      <p role="status"></p>
+    </div>
+  {% else %}
+    <p>{{ 'The interactive map is unavailable.'|t }}</p>
+  {% endif %}
+  <p>{{ 'Source'|t }}: {{ item.attribution }}</p>
+</figure>

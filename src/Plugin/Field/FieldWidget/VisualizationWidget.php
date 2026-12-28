@@ -9,6 +9,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\visualizations\Catalog;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\Validator\ConstraintViolationInterface;
 
 /**
  * Gives editors approved choices grouped by provider.
@@ -74,6 +75,15 @@ final class VisualizationWidget extends WidgetBase {
       '#description' => $this->t('Loading on request can save data and delay contact with external services.'),
     ];
     return $element;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function errorElement(array $element, ConstraintViolationInterface $error, array $form, FormStateInterface $form_state): array {
+    // Mark the control that needs attention instead of the whole group.
+    $property = explode('.', $error->getPropertyPath())[1] ?? '';
+    return $element[$property] ?? $element;
   }
 
 }

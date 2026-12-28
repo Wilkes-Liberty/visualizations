@@ -1,0 +1,22 @@
+.public-visualization__stage {
+  position: relative;
+  width: 100%;
+  height: clamp(16rem, 65vh, 40rem);
+  margin-block: 0.75rem;
+  isolation: isolate;
+}
+
+.public-visualization__stage[hidden] {
+  display: none;
+}
+
+.public-visualization__stage iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.public-visualization__canvas {
+  width: 100%;
+  height: 100%;
+}
