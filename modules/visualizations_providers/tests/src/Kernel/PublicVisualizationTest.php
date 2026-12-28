@@ -300,4 +300,26 @@ final class PublicVisualizationTest extends KernelTestBase {
     $this->assertStringNotContainsString('-2', (string) $this->container->get('renderer')->renderRoot($build));
   }
 
+  /**
+   * Enabling Charts must not replace the native table or hide restricted rows.
+   */
+  public function testChartsModuleLeavesNativeMarkup(): void {
+    if (!$this->container->get('extension.list.module')->exists('charts')) {
+      self::markTestSkipped('Charts is not installed in this dependency set.');
+    }
+    $this->container->get('module_installer')->install(['charts']);
+    $this->assertTrue($this->container->get('module_handler')->moduleExists('charts'));
+    $this->config('visualizations_providers.settings')->set('items.walk', self::CHART)->save();
+    $build = $this->container->get('visualizations.catalog')->render('public_visualization/walk', 'Longer in the north.', 'immediate');
+    $html = (string) $this->container->get('renderer')->renderRoot($build);
+    $this->assertStringContainsString('<caption>Distance (km)</caption>', $html);
+    $this->assertStringContainsString('<meter', $html);
+    $this->assertStringNotContainsString('charts-chart', $html);
+    $restricted = self::CHART;
+    $restricted['rows'][0]['value'] = '-2';
+    $this->config('visualizations_providers.settings')->set('items.secret', $restricted)->save();
+    $fallback = $this->container->get('visualizations.catalog')->render('public_visualization/secret', 'Restricted values omitted.', 'immediate');
+    $this->assertSame('Restricted values omitted.', $fallback['fallback']['#plain_text']);
+  }
+
 }

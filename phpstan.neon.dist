@@ -5,12 +5,21 @@ parameters:
     - modules
     - tests
     - visualizations.module
+  excludePaths:
+    - tests/harness
+    - tests/playwright
   ignoreErrors:
     # Drupal 10 runs PHPUnit 9, which predates the process isolation attribute.
     -
       identifier: attribute.notFound
       message: '#PHPUnit.*RunTestsInSeparateProcesses#'
-      path: tests/src/Functional/LibraryTest.php
+      path: tests/src/Functional/*.php
+      reportUnmatched: false
+    # Drupal 10.3 has no LegacyRequirementsHook; PHPUnit 9 ignores the attribute.
+    -
+      identifier: attribute.notFound
+      message: '#LegacyRequirementsHook#'
+      path: modules/visualizations_package/visualizations_package.install
       reportUnmatched: false
     # Only core versions without FileReferenceResolver need the legacy reset.
     -
