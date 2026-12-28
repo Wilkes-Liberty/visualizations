@@ -5,8 +5,11 @@ namespace Drupal\visualizations\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Query\PagerSelectExtender;
+use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Url;
+use Drupal\layout_builder\SectionComponent;
 use Drupal\layout_builder\SectionListInterface;
+use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
 use Drupal\visualizations\Catalog;
 use Drupal\visualizations\Form\Filters;
@@ -24,13 +27,18 @@ class Placements extends ControllerBase {
   final public function __construct(
     protected readonly Connection $database,
     private readonly Catalog $catalog,
+    private readonly EntityRepositoryInterface $entityRepository,
   ) {}
 
   /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): static {
-    return new static($container->get('database'), $container->get('visualizations.catalog'));
+    return new static(
+      $container->get('database'),
+      $container->get('visualizations.catalog'),
+      $container->get('entity.repository'),
+    );
   }
 
   /**
@@ -48,7 +56,7 @@ class Placements extends ControllerBase {
       $languages[$id] = $language->getName();
     }
     $build['#cache']['max-age'] = 0;
-    $build['scope'] = ['#plain_text' => $this->t('Find visualization blocks in custom layouts on individual pages. Shared layout defaults, historical revisions and media references are excluded.')];
+    $build['scope'] = ['#plain_text' => $this->t('Find visualization blocks in custom layouts on individual pages. Shared layout defaults, historical revisions and media references are excluded. Choose Withdrawn to list pages still using an item that is no longer approved, including ArcGIS catalog items when that module is enabled. The report does not change any content.')];
     $build['filters'] = $this->formBuilder()->getForm(new Filters($types, count($languages) > 1 ? $languages : []));
     $table = 'node__layout_builder__layout';
     if (!$types || !$this->database->schema()->tableExists($table)) {
@@ -91,13 +99,14 @@ class Placements extends ControllerBase {
     /** @var \Drupal\Core\Database\Query\PagerSelectExtender $pager */
     $pager = $nodes->extend(PagerSelectExtender::class);
     $pager->limit(25);
-    return $build + $this->rows($pager->execute()->fetchCol(), $types, $langcode !== '' && isset($languages[$langcode]) ? $langcode : NULL);
+    $withdrawn = $request->query->get('withdrawn') === '1';
+    return $build + $this->rows($pager->execute()->fetchCol(), $types, $langcode !== '' && isset($languages[$langcode]) ? $langcode : NULL, $withdrawn);
   }
 
   /**
    * Checks page access and exposes only registered component labels.
    */
-  protected function rows(array $ids, array $types = [], ?string $langcode = NULL): array {
+  protected function rows(array $ids, array $types = [], ?string $langcode = NULL, bool $withdrawn = FALSE): array {
     $header = ['title' => $this->t('Page')];
     if ($types) {
       $header['type'] = $this->t('Visualization type');
@@ -107,7 +116,9 @@ class Placements extends ControllerBase {
     $table = [
       '#type' => 'table',
       '#header' => $header,
-      '#empty' => $this->t('No visible pages match these filters. Try another title, visualization type or language.'),
+      '#empty' => $withdrawn
+        ? $this->t('No visible pages currently use a withdrawn visualization. Shared layout defaults, historical revisions, Media references outside Layout Builder and pages you cannot view are omitted.')
+        : $this->t('No visible pages match these filters. Try another title, visualization type, language or catalog status.'),
     ];
     foreach ($this->entityTypeManager()->getStorage('node')->loadMultiple($ids) as $node) {
       if ($langcode !== NULL && !$node->hasTranslation($langcode)) {
@@ -126,15 +137,17 @@ class Placements extends ControllerBase {
           continue;
         }
         $labels = [];
+        $has_withdrawn = FALSE;
         foreach ($layout->getSections() as $section) {
           foreach ($section->getComponents() as $component) {
             $plugin = $component->getPluginId();
             if (isset($types[$plugin])) {
               $labels[$plugin] = $types[$plugin];
+              $has_withdrawn = $has_withdrawn || $this->componentWithdrawn($component, $display);
             }
           }
         }
-        if (!$labels) {
+        if (!$labels || ($withdrawn && !$has_withdrawn)) {
           continue;
         }
         $row['type'] = ['#plain_text' => implode(', ', $labels)];
@@ -159,6 +172,43 @@ class Placements extends ControllerBase {
       ],
       'pager' => ['#type' => 'pager'],
     ];
+  }
+
+  /**
+   * Confirms a layout component still points at a withdrawn catalog item.
+   */
+  private function componentWithdrawn(SectionComponent $component, NodeInterface $host): bool {
+    $plugin = $component->getPluginId();
+    $configuration = $component->toArray()['configuration'] ?? [];
+    if ($plugin === 'visualizations_media') {
+      return $this->mediaComponentWithdrawn($configuration, $host);
+    }
+    $reference = $this->catalog->fromComponent($plugin, $configuration);
+    return is_string($reference) && !$this->catalog->approved($reference);
+  }
+
+  /**
+   * Resolves a Media block against the host translation and catalog.
+   */
+  private function mediaComponentWithdrawn(array $configuration, NodeInterface $host): bool {
+    $uuid = $configuration['media_uuid'] ?? NULL;
+    if (!is_string($uuid) || $uuid === '') {
+      return FALSE;
+    }
+    $media = $this->entityRepository->loadEntityByUuid('media', $uuid);
+    if (!$media instanceof MediaInterface) {
+      return FALSE;
+    }
+    $translation = $this->entityRepository->getTranslationFromContext($media, $host->language()->getId());
+    if (!$translation->access('view') || $translation->getSource()->getPluginId() !== 'visualization') {
+      return FALSE;
+    }
+    $name = $translation->getSource()->getConfiguration()['source_field'] ?? '';
+    if (!$translation->hasField($name) || !$translation->get($name)->access('view')) {
+      return FALSE;
+    }
+    $value = (string) ($translation->get($name)->getValue()[0]['value'] ?? '');
+    return $value !== '' && !$this->catalog->approved($value);
   }
 
   /**

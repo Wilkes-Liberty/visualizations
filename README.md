@@ -77,11 +77,17 @@ it. These checks do not grant access to the underlying data.
 
 **Content → Visualizations** searches current node layout overrides by
 default-language page title and block type. Results respect node access
-and each operation checks its own route.
+and each operation checks its own route. Check **Withdrawn** to list
+pages that still use an item after its approval was withdrawn, including
+ArcGIS catalog items when that module is enabled. Approved items are
+omitted. Each row links to its host page. The report does not change any
+content.
 
 Open **Media placements** and choose one Visualization Media item to see
 current node reference fields and reusable Media blocks in individual page
-layouts. The report checks access to each host translation, visible
+layouts. Check **Withdrawn** without choosing an item to list every visible
+page that still references withdrawn Media, or choose one withdrawn item
+to narrow the list. The report checks access to each host translation, visible
 reference fields and the resolved translation of the Media item. It groups references by
 page translation in each table.
 
@@ -118,7 +124,11 @@ checks run only in the report and add no work to ordinary page views.
 
 When more than one language is installed, the layout inventory can filter
 by language. The default search uses each page's default language. Media
-placement tables still group current translations of each host.
+placement tables still group current translations of each host. The
+Withdrawn filter uses the same access, translation and revision checks
+and runs only when the report is viewed. Direct Visualization fields on
+content types, shared layout defaults and historical revisions stay
+outside both reports.
 
 ## Build a provider
 
