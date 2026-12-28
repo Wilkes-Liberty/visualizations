@@ -49,3 +49,9 @@ phpstan:
       scan_project upload_guard 63f566c61d8e01ab9f445c024b54fc5c4ea4d289
       scan_project clamav 2e99961314b1d8cbd02ddd5114c30934d3413c50
       scan_project entity_usage e85993928b7c0bde8970660d7926c5ca87754856
+      # The optional audit observer uses the Drupal 11 hook attribute.
+      if test ! -f "$CI_PROJECT_DIR/$_WEB_ROOT/core/lib/Drupal/Core/Hook/Attribute/Hook.php"; then
+        mkdir "$types/hooks"
+        curl -fsSL --retry 3 https://raw.githubusercontent.com/drupal/core/7891edaba1dc6b377d172854002d51ea2d3476e7/lib/Drupal/Core/Hook/Attribute/Hook.php -o "$types/hooks/Hook.php"
+        printf '    - %s/hooks\n' "$types" >> phpstan.neon
+      fi
