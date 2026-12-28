@@ -2,5 +2,15 @@ services:
   visualizations.catalog:
     class: Drupal\visualizations\Catalog
     arguments: ['@module_handler', '@plugin.manager.block', '@current_user']
+  visualizations.dbf_reader:
+    class: Drupal\visualizations\DbfReader
+    arguments: ['@config.factory']
+  visualizations.attribute_table_draft:
+    class: Drupal\visualizations\AttributeTableDraft
+    arguments: ['@entity_type.manager']
+  visualizations.scanned_dbf_access:
+    class: Drupal\visualizations\Access\ScannedDbfAccess
   Drupal\visualizations\Hook\HelpHooks:
+    autowire: true
+  Drupal\visualizations\Hook\AttributeTableHooks:
     autowire: true

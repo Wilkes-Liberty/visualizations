@@ -6,4 +6,7 @@ services:
       - { name: module_install.uninstall_validator }
   visualizations_package.inspections:
     class: Drupal\visualizations_package\InspectionQueue
-    arguments: ['@database', '@entity_type.manager', '@current_user', '@lock', '@upload_guard.package', '@datetime.time']
+    arguments: ['@database', '@entity_type.manager', '@current_user', '@lock', '@upload_guard.package', '@datetime.time', '@visualizations_package.review']
+  visualizations_package.review:
+    class: Drupal\visualizations_package\ReviewedPackage
+    arguments: ['@visualizations.dbf_reader']
