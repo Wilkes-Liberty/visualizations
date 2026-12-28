@@ -119,6 +119,7 @@ final class ImportForm extends FormBase {
       $form['name'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Media name'),
+        '#description' => $this->t('Name this Media item so reviewers can find the draft. Use at most 255 characters.'),
         '#required' => TRUE,
         '#maxlength' => 255,
       ];
@@ -279,6 +280,22 @@ final class ImportForm extends FormBase {
       }
     }
     throw new \RuntimeException();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    parent::validateForm($form, $form_state);
+    if (!$form_state->get('preview')) {
+      return;
+    }
+    if (trim((string) $form_state->getValue('name')) === '') {
+      $form_state->setErrorByName('name', $this->t('The Media name field is required.'));
+    }
+    if (trim((string) $form_state->getValue('alternative')) === '') {
+      $form_state->setErrorByName('alternative', $this->t('The Text alternative field is required. Describe the important features, source and findings.'));
+    }
   }
 
   /**

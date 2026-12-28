@@ -171,7 +171,7 @@ final class VisualizationMediaBlock extends BlockBase implements ContainerFactor
     $media = $id ? $this->manager->getStorage('media')->load($id) : NULL;
     $translation = $media ? $this->repository->getTranslationFromContext($media) : NULL;
     if (!$this->allowed($translation, $this->account)->isAllowed()) {
-      $form_state->setError($form['media'], $this->t('Choose a published, accessible visualization.'));
+      $form_state->setErrorByName('media', $this->t('The Visualization field must be a published, accessible visualization.'));
     }
   }
 

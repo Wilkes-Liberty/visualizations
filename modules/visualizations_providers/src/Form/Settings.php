@@ -7,6 +7,7 @@ namespace Drupal\visualizations_providers\Form;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\visualizations_providers\PublicItem;
 
 /**
@@ -34,13 +35,23 @@ final class Settings extends ConfigFormBase {
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $items = $this->config('visualizations_providers.settings')->get('items');
     $route = 'visualizations_providers.settings';
+    $form['#attached']['library'][] = 'visualizations/admin_table';
     $form['catalog'] = [
-      '#type' => 'table',
-      '#header' => [$this->t('Title'), $this->t('Status'), $this->t('Action')],
-      '#empty' => $this->t('Add your first public visualization below.'),
+      '#type' => 'container',
+      '#attributes' => [
+        'class' => ['visualizations-table-scroll'],
+        'role' => 'region',
+        'aria-label' => $this->t('Approved visualizations'),
+        'tabindex' => 0,
+      ],
+      'table' => [
+        '#type' => 'table',
+        '#header' => [$this->t('Title'), $this->t('Status'), $this->t('Action')],
+        '#empty' => $this->t('Add your first public visualization below.'),
+      ],
     ];
     foreach ($items as $key => $item) {
-      $form['catalog']['#rows'][] = [
+      $form['catalog']['table']['#rows'][] = [
         ['data' => ['#plain_text' => $item['title']]],
         PublicItem::approved($key, $item) ? $this->t('Approved') : $this->t('Unavailable'),
         Link::createFromRoute($this->t('Review @id', ['@id' => $key]), $route, [], ['query' => ['item' => $key]]),
@@ -72,15 +83,24 @@ final class Settings extends ConfigFormBase {
         'maplibre' => $this->t('MapLibre GL JS'),
       ],
       '#default_value' => $current['kind'] ?? 'chart',
+      '#description' => $this->t('Choose how visitors will see this item. Local bar charts need no extra library. Tableau Public and Microsoft Power BI open an external report after the visitor opts in. Leaflet and MapLibre maps use local PNG tiles and a local map library.'),
     ];
-    $form['title'] = ['#title' => $this->t('Title'), '#required' => TRUE];
+    $form['title'] = [
+      '#title' => $this->t('Title'),
+      '#required' => TRUE,
+      '#description' => $this->t('Public heading shown with the visualization. Use at most 255 characters of plain text, with no angle brackets. Example: North trail distances.'),
+    ];
     $form['attribution'] = [
       '#title' => $this->t('Source and attribution'),
       '#required' => TRUE,
       '#description' => $this->t('Identify the data owner, date and license. Include any required map credits. Use plain text.'),
     ];
     $chart = ['visible' => [':input[name="kind"]' => ['value' => 'chart']]];
-    $form['unit'] = ['#title' => $this->t('Chart unit'), '#states' => $chart];
+    $form['unit'] = [
+      '#title' => $this->t('Chart unit'),
+      '#states' => $chart,
+      '#description' => $this->t('Unit for the chart values, such as km, % or counts. Required for local bar charts. Use at most 255 characters of plain text, with no angle brackets.'),
+    ];
     $lines = [];
     foreach ($current['rows'] ?? [] as $row) {
       $lines[] = $row['label'] . '|' . $row['value'];
@@ -108,9 +128,18 @@ final class Settings extends ConfigFormBase {
       '#title' => $this->t('Local tile directory'),
       '#description' => $this->t('Use a public path such as /tiles/streets below the site root. Supply local PNG tiles and install the corresponding map library as described in the README.'),
     ];
-    $form['latitude'] = ['#title' => $this->t('Latitude (−85 to 85)')];
-    $form['longitude'] = ['#title' => $this->t('Longitude (−180 to 180)')];
-    $form['zoom'] = ['#title' => $this->t('Zoom (0 to 18)')];
+    $form['latitude'] = [
+      '#title' => $this->t('Latitude'),
+      '#description' => $this->t('Initial map latitude in decimal degrees from −85 to 85, with up to eight decimal places. Example: 37.7749.'),
+    ];
+    $form['longitude'] = [
+      '#title' => $this->t('Longitude'),
+      '#description' => $this->t('Initial map longitude in decimal degrees from −180 to 180, with up to eight decimal places. Example: −122.4194.'),
+    ];
+    $form['zoom'] = [
+      '#title' => $this->t('Zoom'),
+      '#description' => $this->t('Initial map zoom as a whole number from 0 (world) to 18 (street). Example: 12.'),
+    ];
     foreach (['tiles', 'latitude', 'longitude', 'zoom'] as $key) {
       $form[$key]['#states']['visible'][':input[name="kind"]'] = [['value' => 'leaflet'], ['value' => 'maplibre']];
     }
@@ -133,11 +162,12 @@ final class Settings extends ConfigFormBase {
    * {@inheritdoc}
    */
   public function validateForm(array &$form, FormStateInterface $form_state): void {
+    parent::validateForm($form, $form_state);
     $values = $form_state->getValues();
     $id = $values['id'];
     $items = $this->config('visualizations_providers.settings')->get('items');
     if (!PublicItem::validId($id) || (isset($items[$id]) && !$form['id']['#disabled'])) {
-      $form_state->setErrorByName('id', $this->t('Choose a unique machine name or use the review link for an existing item.'));
+      $form_state->setErrorByName('id', $this->t('The Machine name field must be a unique identifier that starts with a lowercase letter and uses only lowercase letters, numbers and underscores.'));
     }
     $item = [
       'kind' => $values['kind'],
@@ -165,16 +195,28 @@ final class Settings extends ConfigFormBase {
       $item['match_legacy'] = $item['approved'] && !empty($values['match_legacy']);
     }
     if ($field = PublicItem::invalidField($item)) {
-      $form_state->setErrorByName($field, match ($field) {
-        'observations' => $this->t('Enter one to 50 distinct categories and values, one per line. Use the format North|10.5.'),
-        'source' => $this->t('Check the public report URL against the selected provider and remove extra parameters.'),
-        'tiles' => $this->t('Enter a local /tiles/ path with one to four directory names containing only letters, numbers, underscores or hyphens.'),
-        'latitude', 'longitude' => $this->t('Enter a coordinate within the indicated range, with up to eight decimal places.'),
-        'zoom' => $this->t('Enter a whole number from 0 to 18.'),
-        default => $this->t('Enter a plain text value without angle brackets.'),
-      });
+      $form_state->setErrorByName($field, $this->fieldError($field));
     }
     $form_state->set('reviewed_item', $item);
+  }
+
+  /**
+   * Names the exact form element that failed public-item validation.
+   */
+  private function fieldError(string $field): TranslatableMarkup {
+    return match ($field) {
+      'kind' => $this->t('The Provider field must be one of the listed visualization types.'),
+      'title' => $this->t('The Title field must be a single line of plain text of at most 255 characters, without angle brackets.'),
+      'attribution' => $this->t('The Source and attribution field must be a single line of plain text of at most 255 characters, without angle brackets.'),
+      'unit' => $this->t('The Chart unit field must be a short plain-text unit such as km or %. Use at most 255 characters, without angle brackets.'),
+      'observations' => $this->t('The Chart data field must list one to 50 distinct categories and values, one per line. Use the format North|10.5.'),
+      'source' => $this->t('The Public report URL field must match the selected provider. Remove extra parameters.'),
+      'tiles' => $this->t('The Local tile directory field must be a path such as /tiles/streets with one to four directory names containing only letters, numbers, underscores or hyphens.'),
+      'latitude' => $this->t('The Latitude field must be a decimal degree from −85 to 85 with up to eight decimal places. Example: 37.7749.'),
+      'longitude' => $this->t('The Longitude field must be a decimal degree from −180 to 180 with up to eight decimal places. Example: −122.4194.'),
+      'zoom' => $this->t('The Zoom field must be a whole number from 0 (world) to 18 (street). Example: 12.'),
+      default => throw new \InvalidArgumentException($field),
+    };
   }
 
   /**

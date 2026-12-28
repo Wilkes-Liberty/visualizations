@@ -95,7 +95,7 @@ final class PublicVisualization extends BlockBase implements ContainerFactoryPlu
   public function blockValidate($form, FormStateInterface $form_state): void {
     $text = trim($form_state->getValue('alternative'));
     if ($text === '' || strip_tags($text) !== $text) {
-      $form_state->setErrorByName('alternative', $this->t('Enter a plain text alternative.'));
+      $form_state->setErrorByName('alternative', $this->t('The Text alternative field must be a plain-text summary without HTML.'));
     }
   }
 

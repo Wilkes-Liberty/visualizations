@@ -7,3 +7,14 @@ services:
   visualizations_package.inspections:
     class: Drupal\visualizations_package\InspectionQueue
     arguments: ['@database', '@entity_type.manager', '@current_user', '@lock', '@upload_guard.package', '@datetime.time']
+  Drupal\visualizations_package\Hook\PackageHooks:
+    class: Drupal\visualizations_package\Hook\PackageHooks
+    arguments:
+      - '@keyvalue'
+      - '@request_stack'
+      - '@visualizations_package.inspections'
+  Drupal\visualizations_package\Hook\RequirementsHooks:
+    class: Drupal\visualizations_package\Hook\RequirementsHooks
+    arguments:
+      - '@extension.list.module'
+      - '%app.root%'
