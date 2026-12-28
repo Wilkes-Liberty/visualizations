@@ -271,6 +271,37 @@ final class ImportTest extends MediaKernelTestBase {
   }
 
   /**
+   * Removing the import permission during confirmation leaves no draft.
+   */
+  public function testRevokedGrantDuringScan(): void {
+    $role = Role::create(['id' => 'author', 'label' => 'Author']);
+    $role->grantPermission('import visualization packages')
+      ->grantPermission('create visualization_package media')
+      ->grantPermission('use editorial transition create_new_draft')
+      ->grantPermission('access content')
+      ->save();
+    $this->user = User::create(['name' => 'author', 'status' => 1, 'roles' => ['author']]);
+    $this->user->save();
+    $this->container->get('current_user')->setAccount($this->user);
+    $form = ImportForm::create($this->container);
+    $build = [];
+    $state = $this->upload();
+    $form->submitForm($build, $state);
+    $this->assertNotEmpty($state->get('preview'));
+    $this->onScan = function () use ($role): void {
+      $this->onScan = NULL;
+      $role->revokePermission('import visualization packages')->save();
+    };
+    $state->setValue('name', 'Triangle')->setValue('alternative', 'One right triangle.');
+    $form->submitForm($build, $state);
+    $this->assertNull($this->onScan);
+    $storage = $this->container->get('entity_type.manager')->getStorage('user');
+    $this->assertFalse($storage->loadUnchanged($this->user->id())->hasPermission('import visualization packages'));
+    $this->assertNoMedia();
+    $this->assertSame([], File::loadMultiple());
+  }
+
+  /**
    * A real four MiB archive is queued and rescanned to save an author draft.
    */
   public function testLargePreview(): void {

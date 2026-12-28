@@ -38,8 +38,12 @@ Enter a unit such as km and up to 50 distinct categories. For example, enter one
 
 Use nonnegative decimal values without thousands separators. The same
 observations produce the bars and table, with the largest value setting
-the scale. Text values and source credits work without JavaScript. This
-provider needs no charting library or data service.
+the scale. Empty series and negative or exponential values are rejected.
+Text values and source credits work without JavaScript. This provider
+needs no charting library or data service and does not enable
+[Charts](https://www.drupal.org/project/charts). Evaluate that module
+separately if a site needs a different engine. Withdrawn or invalid items
+remain in configuration but never render their values.
 
 ## Maps
 
@@ -67,9 +71,11 @@ attribution. The module does not download tiles or accept remote styles.
 
 Specify the initial latitude, longitude and zoom. Map loading starts only
 when the visitor opens the view. Missing SDK files leave the summary and
-credits visible with an availability message. Test touch, keyboard zoom,
-panning and narrow layouts on supported devices. Check that the map does
-not capture page scrolling before activation.
+credits visible with an availability message. Closing a map calls the SDK
+remove method, stops animation and loses the WebGL context when the engine
+exposes one. Test touch, keyboard zoom, panning and a 320px layout on
+supported devices. Check that the map does not capture page scrolling
+before activation. Offline or blocked tiles leave the text alternative.
 
 ## External reports
 

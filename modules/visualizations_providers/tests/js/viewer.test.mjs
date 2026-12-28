@@ -186,17 +186,46 @@ test('MapLibre uses longitude first, local raster tiles and cleanup', async () =
   const { head, add, window } = setup();
   let options;
   let removed = false;
+  let lost = false;
+  let stopped = false;
   window.maplibregl = {
     Map: class {
       constructor(settings) {
         options = settings;
+        this.worker = {
+          terminated: false,
+          terminate() {
+            this.terminated = true;
+          },
+        };
       }
 
       on() {}
 
       addControl() {}
 
+      stop() {
+        stopped = true;
+      }
+
+      getCanvas() {
+        return {
+          getContext() {
+            return {
+              getExtension() {
+                return {
+                  loseContext() {
+                    lost = true;
+                  },
+                };
+              },
+            };
+          },
+        };
+      }
+
       remove() {
+        this.worker.terminate();
         removed = true;
       }
     },
@@ -217,6 +246,8 @@ test('MapLibre uses longitude first, local raster tiles and cleanup', async () =
     'https://example.org/site/tiles/base/{z}/{x}/{y}.png',
   );
   map.detach();
+  assert.equal(stopped, true);
+  assert.equal(lost, true);
   assert.equal(removed, true);
 });
 
@@ -228,6 +259,87 @@ test('unavailable SDK leaves the alternative and a status message', async () => 
   await opening;
   assert.equal(map.stage.hidden, true);
   assert.match(map.status.textContent, /unavailable/);
+});
+
+test('pages without placements never request SDKs or open frames', () => {
+  const { head } = setup();
+  assert.deepEqual(head.children, []);
+});
+
+test('mixed placements load each library once and ignore unused engines', async () => {
+  const { add, head, window } = setup();
+  window.L = {
+    map: () => ({ setView() {}, remove() {} }),
+    tileLayer: () => ({ on: () => ({ addTo() {} }) }),
+  };
+  window.maplibregl = {
+    Map: class {
+      constructor() {}
+
+      on() {}
+
+      addControl() {}
+
+      remove() {}
+    },
+    NavigationControl: class {},
+  };
+  const leaflet = add('leaflet');
+  const maplibre = add('maplibre');
+  const report = add('tableau', 'https://public.tableau.com/views/Book/View');
+  const idle = add('leaflet');
+  assert.deepEqual(head.children, []);
+  const opening = [
+    leaflet.button.click(),
+    maplibre.button.click(),
+    report.button.click(),
+  ];
+  assert.equal(head.children.length, 4);
+  head.children.forEach((asset) => asset.onload());
+  await Promise.all(opening);
+  assert.equal(leaflet.stage.children.length, 1);
+  assert.equal(maplibre.stage.children.length, 1);
+  assert.equal(report.stage.children[0].type, 'iframe');
+  assert.equal(idle.stage.children.length, 0);
+  const again = idle.button.click();
+  assert.equal(head.children.length, 4);
+  await again;
+  leaflet.detach();
+  maplibre.detach();
+  report.detach();
+  idle.detach();
+  assert.equal(leaflet.stage.children.length, 0);
+  assert.equal(maplibre.stage.children.length, 0);
+  assert.equal(report.stage.children.length, 0);
+});
+
+test('AJAX replacement releases handlers and a later attach works once', async () => {
+  const { add, head, window } = setup();
+  let removed = 0;
+  window.L = {
+    map: () => ({
+      setView() {},
+      remove() {
+        removed += 1;
+      },
+    }),
+    tileLayer: () => ({ on: () => ({ addTo() {} }) }),
+  };
+  const first = add('leaflet');
+  const opening = first.button.click();
+  head.children.forEach((asset) => asset.onload());
+  await opening;
+  assert.equal(first.stage.children.length, 1);
+  first.detach();
+  assert.equal(removed, 1);
+  assert.equal(first.button.click, undefined);
+  const second = add('leaflet');
+  const retry = second.button.click();
+  assert.equal(head.children.length, 2);
+  await retry;
+  assert.equal(second.stage.children.length, 1);
+  second.detach();
+  assert.equal(removed, 2);
 });
 
 test('retry shares a new stylesheet and keeps the loaded script', async () => {

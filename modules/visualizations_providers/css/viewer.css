@@ -20,3 +20,16 @@
   width: 100%;
   height: 100%;
 }
+
+@media (max-width: 20rem) {
+  .public-visualization__stage {
+    height: 12rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-visualization__stage,
+  .public-visualization__canvas {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,5 @@
+viewer:
+  js:
+    js/viewer.js: {}
+  dependencies:
+    - core/drupal

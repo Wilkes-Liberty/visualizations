@@ -1,0 +1,7 @@
+{
+  "kind": "model",
+  "title": "Survey marker",
+  "attribution": "Public domain mesh",
+  "format": "gltf",
+  "files": ["marker.gltf", "marker.bin"]
+}

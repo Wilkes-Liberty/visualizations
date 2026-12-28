@@ -1,0 +1,8 @@
+name: Visualization contract test provider
+description: 'Minimal third-party provider used to pin the public-data contract.'
+type: module
+package: Testing
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - visualizations:visualizations
+  - drupal:block

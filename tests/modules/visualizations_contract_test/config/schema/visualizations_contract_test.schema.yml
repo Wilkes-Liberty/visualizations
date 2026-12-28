@@ -1,0 +1,13 @@
+block.settings.contract_visualization:
+  type: block_settings
+  label: 'Contract visualization'
+  mapping:
+    item:
+      type: string
+      label: 'Catalog item'
+    alternative:
+      type: text
+      label: 'Text alternative'
+    loading:
+      type: string
+      label: 'Loading preference'

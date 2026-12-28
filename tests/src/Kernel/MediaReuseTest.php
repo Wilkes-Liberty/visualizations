@@ -8,6 +8,7 @@ use Drupal\Core\Block\BlockManagerInterface;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Form\FormState;
 use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\language\ConfigurableLanguageManagerInterface;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\language\LanguageNegotiatorInterface;
@@ -239,6 +240,114 @@ final class MediaReuseTest extends MediaKernelTestBase {
     $media->delete();
     $this->assertFalse($firstBlock->access($this->user));
     $this->assertContains('media_list', $secondBlock->build()['#cache']['tags']);
+  }
+
+  /**
+   * Reuses one Media item on a second host type through the field plugins.
+   */
+  public function testFieldHostAndPendingTranslation(): void {
+    $this->installEntitySchema('content_moderation_state');
+    $this->installEntitySchema('node');
+    $this->installSchema('node', 'node_access');
+    $this->installConfig(['node', 'language']);
+    ConfigurableLanguage::createFromLangcode('fr')->save();
+    NodeType::create(['type' => 'story', 'name' => 'Story'])->save();
+    NodeType::create(['type' => 'page', 'name' => 'Page'])->save();
+    $display = $this->container->get('entity_display.repository')->getViewDisplay('node', 'story');
+    $this->assertInstanceOf(LayoutBuilderEntityViewDisplay::class, $display);
+    $display->enableLayoutBuilder()->setOverridable()->save();
+
+    FieldStorageConfig::create([
+      'field_name' => 'field_visual',
+      'entity_type' => 'node',
+      'type' => 'visualization',
+    ])->save();
+    FieldConfig::create([
+      'field_name' => 'field_visual',
+      'entity_type' => 'node',
+      'bundle' => 'page',
+      'label' => 'Visualization',
+    ])->save();
+    $this->container->get('entity_display.repository')
+      ->getFormDisplay('node', 'page', 'default')
+      ->setComponent('field_visual', ['type' => 'visualization'])
+      ->save();
+    $this->container->get('entity_display.repository')
+      ->getViewDisplay('node', 'page', 'default')
+      ->setComponent('field_visual', ['type' => 'visualization', 'label' => 'hidden'])
+      ->save();
+
+    $type = $this->createMediaType('visualization', ['id' => 'chart']);
+    $name = $type->getSource()->getConfiguration()['source_field'];
+    $field = FieldConfig::loadByName('media', 'chart', $name);
+    $this->assertInstanceOf(FieldConfig::class, $field);
+    $field->setTranslatable(TRUE)->save();
+    $this->addEntityTypeAndBundleToWorkflow($this->createEditorialWorkflow(), 'media', 'chart');
+    $media = Media::create([
+      'bundle' => 'chart',
+      'name' => 'Closures',
+      'langcode' => 'en',
+      'moderation_state' => 'published',
+      $name => [
+        'value' => 'system_powered_by_block/sample',
+        'alternative' => 'North trail closed.',
+        'loading' => 'immediate',
+      ],
+    ]);
+    $media->save();
+    $layout = $this->place($media, 'request');
+    $page = Node::create([
+      'type' => 'page',
+      'title' => 'Field host',
+      'field_visual' => [
+        'value' => 'system_powered_by_block/sample',
+        'alternative' => 'North trail closed.',
+        'loading' => 'immediate',
+      ],
+    ]);
+    $page->save();
+
+    $role = Role::create(['id' => 'reader', 'label' => 'Reader']);
+    $role->grantPermission('view media')->grantPermission('access content')->save();
+    $reader = User::create(['name' => 'reader', 'status' => 1, 'roles' => ['reader']]);
+    $reader->save();
+    $this->container->get('current_user')->setAccount($reader);
+
+    [$layoutHtml] = $this->renderPlacement($layout);
+    $this->assertStringContainsString('Powered by', $layoutHtml);
+    $view = $this->container->get('entity_type.manager')->getViewBuilder('node')->view($page);
+    $fieldHtml = (string) $this->container->get('renderer')->renderRoot($view);
+    $this->assertStringContainsString('Powered by', $fieldHtml);
+    $this->assertStringNotContainsString('Brouillon privé.', $fieldHtml);
+
+    $media->addTranslation('fr', [
+      'name' => 'Brouillon',
+      'moderation_state' => 'draft',
+      $name => [
+        'value' => 'system_powered_by_block/sample',
+        'alternative' => 'Brouillon privé.',
+        'loading' => 'request',
+      ],
+    ])->save();
+    $languages = $this->container->get('language_manager');
+    $this->assertInstanceOf(ConfigurableLanguageManagerInterface::class, $languages);
+    $negotiator = $this->createMock(LanguageNegotiatorInterface::class);
+    $negotiator->method('initializeType')->willReturn(['test' => ConfigurableLanguage::load('fr')]);
+    $languages->setNegotiator($negotiator);
+    [$frenchLayout] = $this->renderPlacement($layout);
+    $this->assertStringNotContainsString('Brouillon privé.', $frenchLayout);
+    $frenchPage = $this->container->get('entity_type.manager')->getViewBuilder('node')->view(Node::load($page->id()));
+    $frenchHtml = (string) $this->container->get('renderer')->renderRoot($frenchPage);
+    $this->assertStringNotContainsString('Brouillon privé.', $frenchHtml);
+
+    $this->container->get('state')->set('visualizations_test.approved', FALSE);
+    Cache::invalidateTags(['visualizations_test:catalog']);
+    $this->assertStringContainsString('North trail closed.', $this->renderPlacement($layout)[0]);
+    $this->assertStringNotContainsString('Powered by', $this->renderPlacement($layout)[0]);
+    $withdrawn = $this->container->get('entity_type.manager')->getViewBuilder('node')->view(Node::load($page->id()));
+    $withdrawnHtml = (string) $this->container->get('renderer')->renderRoot($withdrawn);
+    $this->assertStringContainsString('North trail closed.', $withdrawnHtml);
+    $this->assertStringNotContainsString('Powered by', $withdrawnHtml);
   }
 
 }

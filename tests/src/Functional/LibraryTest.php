@@ -132,4 +132,46 @@ final class LibraryTest extends BrowserTestBase {
     $this->assertArrayNotHasKey('viewer', $catalog->render('system_main_block/sample', 'Text', 'inherit'));
   }
 
+  /**
+   * Help remains usable without Tour, with keyboard-reachable tables.
+   */
+  public function testHelpWithoutTour(): void {
+    $this->assertFalse($this->container->get('module_handler')->moduleExists('tour'));
+    if ($this->container->get('extension.list.module')->exists('help_topics')) {
+      $this->container->get('module_installer')->install(['help_topics']);
+    }
+    $this->container->get('module_installer')->install(['help']);
+    $this->drupalPlaceBlock('system_main_block');
+    $this->drupalLogin($this->drupalCreateUser([
+      'access visualization reports',
+      'access administration pages',
+      'access help pages',
+    ]));
+    $this->drupalGet('admin/help/topic/visualizations.setup');
+    $assert = $this->assertSession();
+    if ($this->getSession()->getStatusCode() === 404) {
+      $this->drupalGet('admin/help/visualizations');
+    }
+    $assert->statusCodeEquals(200);
+    $assert->pageTextContains('Connect a provider');
+    $this->drupalCreateContentType(['type' => 'story']);
+    LayoutBuilderEntityViewDisplay::load('node.story.default')->enableLayoutBuilder()->setOverridable()->save();
+    $section = new Section('layout_onecol');
+    $section->appendComponent(new SectionComponent($this->container->get('uuid')->generate(), 'content', [
+      'id' => 'system_powered_by_block',
+    ]));
+    $this->drupalCreateNode([
+      'type' => 'story',
+      'title' => 'Trail guide',
+      'status' => 1,
+      'layout_builder__layout' => [['section' => $section]],
+    ]);
+    $this->drupalGet('admin/content/visualizations');
+    $assert->elementExists('css', '[role="region"][tabindex="0"][aria-label="Pages with visualizations"] table');
+    $path = $this->container->get('extension.list.module')->getPath('visualizations');
+    $css = file_get_contents($this->root . '/' . $path . '/css/admin-table.css');
+    $this->assertStringContainsString('max-inline-size: 100%', $css);
+    $this->assertStringContainsString('overflow-x: auto', $css);
+  }
+
 }

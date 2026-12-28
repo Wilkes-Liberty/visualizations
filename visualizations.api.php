@@ -8,12 +8,31 @@
 /**
  * Registers one or more block plugins with the visualization library.
  *
- * Key each entry by a stable provider ID. By default this is the Drupal
- * block ID. Use an empty array for a placement-only block. For reusable
- * items, supply public choices with stable keys and trusted configuration.
- * The module supplies alternative and loading at render time. Providers
- * must enforce block access and return cacheable, accessible render arrays.
- * No network requests should be made during discovery.
+ * Key each entry by a stable provider ID matching ^[a-z][a-z0-9_]{0,63}$.
+ * By default this is the Drupal block ID. Use an empty array for a
+ * placement-only block. For reusable items, supply public choices with
+ * stable keys and trusted configuration. The module supplies alternative
+ * and loading at render time. Providers must enforce block access and
+ * return cacheable, accessible render arrays. No network requests should
+ * be made during discovery.
+ *
+ * Compatibility policy (1.x):
+ * - Keep provider IDs and item keys stable across releases. Renaming a key
+ *   breaks stored fields, Media source values and Layout Builder blocks.
+ * - Honor the alternative, inherit, request and immediate loading settings.
+ * - Attach viewer libraries only when a local asset is present and the
+ *   visitor can use the viewer. Never inject scripts, raw HTML, credentials
+ *   or private file paths into render arrays or publicData().
+ * - Return cache tags for approvals and cache contexts for language and
+ *   permissions. Recheck access on every build.
+ * - Implementing \Drupal\visualizations\DataProviderInterface is optional
+ *   but required for a decoupled public-data representation. publicData()
+ *   may add optional fields. Removing or retyping a documented field is a
+ *   breaking change. Kind values other than chart, leaflet, maplibre,
+ *   tableau and powerbi are provider-specific.
+ * - Third-party providers must ship configuration schema for block settings
+ *   and keep fallback markup when a library, consent or network path is
+ *   unavailable.
  *
  * @return array
  *   Providers keyed by ID, with optional settings route, cache tags and items.
