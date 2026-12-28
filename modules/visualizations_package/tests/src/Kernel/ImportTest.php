@@ -10,6 +10,7 @@ use Drupal\arcgis\ShapefilePackage;
 use Drupal\models_3d\GltfPackage;
 use Drupal\clamav\Scanner;
 use Drupal\Core\Entity\EntityStorageException;
+use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Form\FormState;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
@@ -149,6 +150,39 @@ final class ImportTest extends MediaKernelTestBase {
    */
   private function assertNoMedia(): void {
     $this->assertCount(0, Media::loadMultiple());
+  }
+
+  /**
+   * Managed file uploads must not warn when the intake directory is missing.
+   */
+  public function testIntakePreparedWithoutPhpWarning(): void {
+    $intake = $this->directory . '/visualization-intake';
+    $this->container->get('file_system')->deleteRecursive($intake);
+    $this->assertDirectoryDoesNotExist($intake);
+
+    $warnings = [];
+    $prepared = FALSE;
+    set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+      if ($severity === E_WARNING) {
+        $warnings[] = $message;
+      }
+      return TRUE;
+    });
+    try {
+      $form = ImportForm::create($this->container);
+      $build = $form->buildForm([], new FormState());
+      $this->assertArrayHasKey('archive', $build);
+      $this->assertDirectoryExists($intake);
+      $destination = $build['archive']['#upload_location'];
+      $this->assertIsString($destination);
+      $prepared = $this->container->get('file_system')->prepareDirectory($destination, FileSystemInterface::CREATE_DIRECTORY);
+    }
+    finally {
+      restore_error_handler();
+    }
+
+    $this->assertTrue($prepared);
+    $this->assertSame([], $warnings);
   }
 
   /**

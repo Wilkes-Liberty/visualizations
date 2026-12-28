@@ -17,6 +17,7 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
 use Drupal\Core\Lock\LockBackendInterface;
+use Drupal\Core\StreamWrapper\StreamWrapperManager;
 use Drupal\Core\Url;
 use Drupal\file\FileInterface;
 use Drupal\file\FileRepositoryInterface;
@@ -134,7 +135,7 @@ final class ImportForm extends FormBase {
         '#type' => 'managed_file',
         '#title' => $this->t('Private ZIP package'),
         '#description' => $this->t('Include one glTF model with local resources or one shapefile with matching SHX, DBF and PRJ files. Maximum 32 entries and 32 MiB expanded. Scanner limits may be lower. Larger packages are inspected in the background. Return here to see the result.'),
-        '#upload_location' => InspectionQueue::INTAKE,
+        '#upload_location' => $this->prepareIntake(),
         '#upload_validators' => [
           'FileExtension' => ['extensions' => 'zip'],
           'FileSizeLimit' => ['fileLimit' => 33554432],
@@ -378,6 +379,29 @@ final class ImportForm extends FormBase {
       }
       $this->lock->release($key);
     }
+  }
+
+  /**
+   * Creates the private intake directory used by the managed file widget.
+   *
+   * FileSystem::prepareDirectory() stats a missing stream URI without
+   * suppression, which logs a PHP warning through the file_system decorator.
+   * mkdir() on the resolved local path avoids that first-upload warning.
+   * INTAKE keeps a trailing slash for prefix checks; the upload location does
+   * not.
+   */
+  private function prepareIntake(): string {
+    $directory = rtrim(InspectionQueue::INTAKE, '/');
+    $target = StreamWrapperManager::getTarget($directory);
+    $private = $this->files->realpath('private://');
+    if (is_string($private) && is_string($target) && $target !== '') {
+      $local = $private . '/' . $target;
+      if (!is_dir($local)) {
+        $this->files->mkdir($local, NULL, TRUE);
+      }
+    }
+    $this->files->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY);
+    return $directory;
   }
 
   /**

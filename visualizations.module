@@ -2,8 +2,19 @@
 
 /**
  * @file
- * Registers Media placements and the optional ArcGIS catalog.
+ * Registers Media placements, the optional ArcGIS catalog and module help.
  */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\visualizations\Hook\HelpHooks;
+
+/**
+ * Implements hook_help().
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function visualizations_help($route_name, RouteMatchInterface $route_match): ?string {
+  return \Drupal::classResolver(HelpHooks::class)->help($route_name, $route_match);
+}
 
 /**
  * Implements hook_visualizations_info().

@@ -1,0 +1,5 @@
+visualizations_package.admin_content:
+  title: 'Import a visualization package'
+  route_name: visualizations_package.import
+  base_route: system.admin_content
+  weight: 20

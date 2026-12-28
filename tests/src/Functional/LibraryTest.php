@@ -147,11 +147,13 @@ final class LibraryTest extends BrowserTestBase {
       'access administration pages',
       'access help pages',
     ]));
-    $this->drupalGet('admin/help/topic/visualizations.setup');
     $assert = $this->assertSession();
-    if ($this->getSession()->getStatusCode() === 404) {
-      $this->drupalGet('admin/help/visualizations');
-    }
+    $this->drupalGet('admin/help/visualizations');
+    $assert->statusCodeEquals(200);
+    $assert->pageTextContains('Reuse approved visualizations');
+    $this->assertNotEmpty($this->container->get('router.route_provider')->getRoutesByNames(['help.help_topic']));
+    $assert->linkByHrefExists('admin/help/topic/visualizations.setup');
+    $this->clickLink('Setting up a visualization library');
     $assert->statusCodeEquals(200);
     $assert->pageTextContains('Connect a provider');
     $this->drupalCreateContentType(['type' => 'story']);
@@ -172,6 +174,33 @@ final class LibraryTest extends BrowserTestBase {
     $css = file_get_contents($this->root . '/' . $path . '/css/admin-table.css');
     $this->assertStringContainsString('max-inline-size: 100%', $css);
     $this->assertStringContainsString('overflow-x: auto', $css);
+  }
+
+  /**
+   * The Visualizations tab on Content is reachable only with report access.
+   */
+  public function testContentLocalTask(): void {
+    $this->drupalPlaceBlock('system_main_block');
+    $this->drupalPlaceBlock('local_tasks_block');
+    $assert = $this->assertSession();
+    $this->drupalGet('admin/content');
+    $assert->statusCodeEquals(403);
+    $this->drupalGet('admin/content/visualizations');
+    $assert->statusCodeEquals(403);
+    $this->drupalLogin($this->drupalCreateUser([
+      'access administration pages',
+      'access content overview',
+      'access visualization reports',
+    ]));
+    $this->drupalGet('admin/content');
+    $assert->statusCodeEquals(200);
+    $assert->linkByHrefExists('admin/content/visualizations');
+    $this->clickLink('Visualizations');
+    $assert->statusCodeEquals(200);
+    $assert->addressEquals('admin/content/visualizations');
+    $assert->linkExists('Placements');
+    $assert->linkExists('Library');
+    $assert->linkExists('Media placements');
   }
 
 }

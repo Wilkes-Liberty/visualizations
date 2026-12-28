@@ -1,17 +1,23 @@
+visualizations.admin_content:
+  title: 'Visualizations'
+  route_name: visualizations.placements
+  base_route: system.admin_content
+  weight: 15
+
 visualizations.placements:
   title: 'Placements'
   route_name: visualizations.placements
-  base_route: visualizations.placements
+  parent_id: visualizations.admin_content
   weight: -10
 
 visualizations.library:
   title: 'Library'
   route_name: visualizations.library
-  base_route: visualizations.placements
+  parent_id: visualizations.admin_content
   weight: -5
 
 visualizations.media_placements:
   title: 'Media placements'
   route_name: visualizations.media_placements
-  base_route: visualizations.placements
+  parent_id: visualizations.admin_content
   weight: -8
