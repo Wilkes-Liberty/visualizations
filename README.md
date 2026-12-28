@@ -68,4 +68,4 @@ with cache metadata and attach viewer libraries only when needed.
 - [Wilkes & Liberty, LLC](https://wilkesliberty.com)
 
 GPL-2.0-or-later. Report issues in the
-[project queue](https://www.drupal.org/project/issues/visualizations).
+[project queue](https://git.drupalcode.org/project/visualizations/-/work_items).
