@@ -1,5 +1,17 @@
 # Visualizations changes
 
+## 1.0.0-rc1 (candidate)
+
+Add a Withdrawn filter to the placement and Media reports so reviewers can
+list pages that still use an item after its approval was withdrawn,
+including ArcGIS catalog items when that module is enabled. The filter
+reuses the current access, translation and revision checks, links each
+row to its host page and does not change any content. Coverage limits are
+stated in the report help and empty states.
+
+Rebuild Drupal caches after updating. The update requires no new
+permissions or configuration.
+
 ## 1.0.0-beta1
 
 Document the 1.x provider compatibility policy and pin a third-party

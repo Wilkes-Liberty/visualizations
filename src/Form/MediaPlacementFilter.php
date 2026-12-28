@@ -24,15 +24,29 @@ final class MediaPlacementFilter extends FormBase {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state, array $bundles = [], ?MediaInterface $media = NULL): array {
+    $withdrawn = $this->getRequest()->query->get('withdrawn') === '1';
+    $form['withdrawn'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Withdrawn'),
+      '#description' => $this->t('List pages that still reference Media after its catalog item was withdrawn, including ArcGIS catalog items when that module is enabled. Approved items are omitted. This does not change any content.'),
+      '#default_value' => $withdrawn,
+    ];
     $form['item'] = [
       '#type' => 'entity_autocomplete',
       '#target_type' => 'media',
       '#selection_handler' => 'visualizations_report_media',
-      '#selection_settings' => ['target_bundles' => $bundles],
+      '#selection_settings' => [
+        'target_bundles' => $bundles,
+        'withdrawn' => $withdrawn,
+      ],
       '#title' => $this->t('Visualization Media'),
-      '#description' => $this->t('Select a Media item to find the pages that reference it.'),
+      '#description' => $this->t('Select a Media item to find the pages that reference it. Leave this blank with Withdrawn checked to list every visible withdrawn item.'),
       '#default_value' => $media,
-      '#required' => TRUE,
+      '#states' => [
+        'required' => [
+          ':input[name="withdrawn"]' => ['checked' => FALSE],
+        ],
+      ],
     ];
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = ['#type' => 'submit', '#value' => $this->t('Find placements')];
@@ -42,10 +56,30 @@ final class MediaPlacementFilter extends FormBase {
   /**
    * {@inheritdoc}
    */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    parent::validateForm($form, $form_state);
+    if ($form_state->getValue('withdrawn')) {
+      return;
+    }
+    $media = $form_state->getValue('item');
+    if ($media === NULL || $media === '') {
+      $form_state->setErrorByName('item', $this->t('Select a Media item to find the pages that reference it.'));
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('visualizations.media_placements', [], [
-      'query' => ['media' => $form_state->getValue('item')],
-    ]);
+    $query = [];
+    $media = $form_state->getValue('item');
+    if ($media !== NULL && $media !== '') {
+      $query['media'] = $media;
+    }
+    if ($form_state->getValue('withdrawn')) {
+      $query['withdrawn'] = '1';
+    }
+    $form_state->setRedirect('visualizations.media_placements', [], ['query' => $query]);
   }
 
 }

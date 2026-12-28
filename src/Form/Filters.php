@@ -54,6 +54,12 @@ final class Filters extends FormBase {
         '#default_value' => $query->get('langcode', ''),
       ];
     }
+    $form['withdrawn'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Withdrawn'),
+      '#description' => $this->t('List pages that still use an item after its approval was withdrawn, including ArcGIS catalog items when that module is enabled. Approved items are omitted. This does not change any content.'),
+      '#default_value' => $query->get('withdrawn') === '1',
+    ];
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['apply'] = [
       '#type' => 'submit',
@@ -74,6 +80,9 @@ final class Filters extends FormBase {
     $query['title'] = trim($form_state->getValue('title'));
     $query['type'] = $form_state->getValue('type');
     $query['langcode'] = $form_state->getValue('langcode');
+    if ($form_state->getValue('withdrawn')) {
+      $query['withdrawn'] = '1';
+    }
     $form_state->setRedirect('visualizations.placements', [], ['query' => array_filter($query, static fn($value) => $value !== '' && $value !== NULL)]);
   }
 

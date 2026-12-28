@@ -19,6 +19,7 @@ use Drupal\filter\FilterFormatInterface;
 use Drupal\layout_builder\SectionListInterface;
 use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
+use Drupal\visualizations\Catalog;
 use Drupal\visualizations\Form\MediaPlacementFilter;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -46,6 +47,7 @@ final class MediaPlacements extends ControllerBase {
     private readonly AccountInterface $account,
     private readonly ?object $usage,
     private readonly Connection $database,
+    private readonly Catalog $catalog,
   ) {
     $this->entityTypeManager = $entity_type_manager;
   }
@@ -61,6 +63,7 @@ final class MediaPlacements extends ControllerBase {
       $container->get('current_user'),
       $container->get('entity_usage.usage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
       $container->get('database'),
+      $container->get('visualizations.catalog'),
     );
   }
 
@@ -71,20 +74,23 @@ final class MediaPlacements extends ControllerBase {
     $build = [
       '#cache' => ['max-age' => 0],
       'scope' => [
-        '#plain_text' => $this->t('Find direct Media fields and reusable Media blocks on current page revisions. With Entity Usage and permission to view its statistics, also check indexed embeds and Paragraphs.'),
+        '#plain_text' => $this->t('Find direct Media fields and reusable Media blocks on current page revisions. With Entity Usage and permission to view its statistics, also check indexed embeds and Paragraphs. Choose Withdrawn to list pages still using a catalog item that is no longer approved, including ArcGIS catalog items when that module is enabled. Shared layout defaults, historical revisions, text over 128 KiB, more than 250 indexed relationships or attached Paragraphs and pages you cannot view are omitted. The report does not change any content.'),
       ],
     ];
     $bundles = $this->mediaBundles();
+    $withdrawn = $request->query->get('withdrawn') === '1';
     $id = $request->query->getString('media');
     $media = NULL;
-    if ($id !== '') {
-      if (!filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
-        throw new NotFoundHttpException();
-      }
+    if ($id !== '' || $withdrawn) {
       // The report can be rebuilt after a moderation or access change within
       // the same request. Drupal caches entity decisions by revision.
       foreach (['media', 'node'] as $type) {
         $this->entityTypeManager()->getAccessControlHandler($type)->resetCache();
+      }
+    }
+    if ($id !== '') {
+      if (!filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
+        throw new NotFoundHttpException();
       }
       $raw = $this->entityTypeManager()->getStorage('media')->load($id);
       if (!$raw instanceof MediaInterface || !in_array($raw->bundle(), $bundles, TRUE)) {
@@ -103,15 +109,26 @@ final class MediaPlacements extends ControllerBase {
     $form_state = new FormState();
     $form_state->addBuildInfo('args', [$bundles, $media]);
     $build['filter'] = $this->formBuilder()->buildForm(MediaPlacementFilter::class, $form_state);
+    $targets = [];
     if ($media instanceof MediaInterface) {
+      if (!$withdrawn || $this->catalogWithdrawn($media)) {
+        $targets = [$media];
+      }
+    }
+    elseif ($withdrawn) {
+      $targets = $this->withdrawnMedia();
+    }
+    if ($targets || $withdrawn) {
       $build['direct'] = $this->table(
         (string) $this->t('Direct Media field placements'),
-        $this->direct($media),
+        $this->direct($targets),
+        $withdrawn,
       );
       $build['pager'] = ['#type' => 'pager', '#element' => 0];
       $build['layouts'] = $this->table(
         (string) $this->t('Layout Builder Media placements'),
-        $this->layouts($media),
+        $this->layouts($targets),
+        $withdrawn,
       );
       $build['layout_pager'] = ['#type' => 'pager', '#element' => 1];
       if ($this->usage && $this->account->hasPermission('access entity usage statistics')
@@ -119,10 +136,15 @@ final class MediaPlacements extends ControllerBase {
         && ($method = new \ReflectionMethod($this->usage, 'listSources'))->isPublic()
         && $method->getNumberOfParameters() >= 3
       ) {
-        $records = $this->usage->listSources($media, FALSE, self::TRACKED_LIMIT);
+        $indexed = [];
+        foreach ($targets as $item) {
+          $records = $this->usage->listSources($item, FALSE, self::TRACKED_LIMIT);
+          $this->mergeRows($indexed, $this->indexed($item, array_slice($records, 0, self::TRACKED_LIMIT)));
+        }
         $build['indexed'] = $this->table(
           (string) $this->t('Indexed Media embeds and Paragraphs'),
-          $this->indexed($media, array_slice($records, 0, self::TRACKED_LIMIT)),
+          $indexed,
+          $withdrawn,
         );
         $build['indexed']['limit'] = [
           '#weight' => -1,
@@ -132,6 +154,17 @@ final class MediaPlacements extends ControllerBase {
           ]),
         ];
       }
+      if ($withdrawn && !$media instanceof MediaInterface) {
+        $build['direct']['limit'] = [
+          '#weight' => -1,
+          '#plain_text' => $this->t('Lists up to @limit withdrawn Media items you can view.', [
+            '@limit' => self::TRACKED_LIMIT,
+          ]),
+        ];
+      }
+    }
+    else {
+      $build['empty'] = ['#plain_text' => $this->t('Select a Media item, or check Withdrawn, to list visible placements. No placements are listed yet.')];
     }
     return $build;
   }
@@ -153,16 +186,88 @@ final class MediaPlacements extends ControllerBase {
   }
 
   /**
-   * Queries available direct Media reference fields without scanning pages.
+   * Lists visible Media whose visualization field is no longer approved.
+   *
+   * @return list<\Drupal\media\MediaInterface>
+   *   A bounded window of withdrawn visualization Media.
    */
-  private function direct(MediaInterface $media): array {
+  private function withdrawnMedia(): array {
+    $storage = $this->entityTypeManager()->getStorage('media');
+    $query = $storage->getQuery()->accessCheck(TRUE);
+    $references = $query->orConditionGroup();
+    $approved = $this->catalog->approvedReferences();
+    $found = FALSE;
+    foreach (array_keys($this->fields->getFieldMapByFieldType('visualization')['media'] ?? []) as $name) {
+      $found = TRUE;
+      if ($approved) {
+        $references->condition($name . '.value', $approved, 'NOT IN');
+      }
+      else {
+        $references->condition($name . '.value', '', '<>');
+      }
+    }
+    if (!$found) {
+      return [];
+    }
+    $ids = $query->condition($references)->sort('mid', 'DESC')->range(0, self::TRACKED_LIMIT)->execute();
+    $items = [];
+    foreach ($storage->loadMultiple($ids) as $media) {
+      $translation = $this->entityRepository->getTranslationFromContext($media);
+      if ($this->visibleMedia($translation) && $this->catalogWithdrawn($translation)) {
+        $items[] = $translation;
+      }
+    }
+    return $items;
+  }
+
+  /**
+   * Checks a readable visualization field against the current catalog.
+   */
+  private function catalogWithdrawn(MediaInterface $media): bool {
+    $source = $media->getSource();
+    $name = $source->getConfiguration()['source_field'] ?? '';
+    if ($source->getPluginId() !== 'visualization') {
+      return FALSE;
+    }
+    $field = $this->visibleField($media, $name);
+    $value = (string) ($field?->getValue()[0]['value'] ?? '');
+    return $value !== '' && !$this->catalog->approved($value);
+  }
+
+  /**
+   * Groups additional verified hosts into the current result set.
+   */
+  private function mergeRows(array &$rows, array $added): void {
+    foreach ($added as $key => $row) {
+      if (!isset($rows[$key])) {
+        $rows[$key] = $row;
+        continue;
+      }
+      $rows[$key]['fields'] += $row['fields'];
+    }
+  }
+
+  /**
+   * Queries available direct Media reference fields without scanning pages.
+   *
+   * @param list<\Drupal\media\MediaInterface> $items
+   *   Visualization Media whose current hosts should be listed.
+   */
+  private function direct(array $items): array {
+    if (!$items) {
+      return [];
+    }
+    $wanted = [];
+    foreach ($items as $media) {
+      $wanted[(string) $media->id()] = $media;
+    }
     $storage = $this->entityTypeManager()->getStorage('node');
     $query = $storage->getQuery()->accessCheck(TRUE);
     $references = $query->orConditionGroup();
     $names = [];
     foreach ($this->fields->getFieldStorageDefinitions('node') as $name => $definition) {
       if (!$definition->hasCustomStorage() && $definition->getType() === 'entity_reference' && $definition->getSetting('target_type') === 'media') {
-        $references->condition($name . '.target_id', $media->id());
+        $references->condition($name . '.target_id', array_keys($wanted), 'IN');
         $names[] = $name;
       }
     }
@@ -173,17 +278,18 @@ final class MediaPlacements extends ControllerBase {
     $rows = [];
     foreach ($storage->loadMultiple($ids) as $node) {
       foreach ($node->getTranslationLanguages() as $language) {
-        $translation = $this->translation($node, $media, $language->getId());
-        if (!$translation) {
-          continue;
-        }
         foreach ($names as $name) {
+          if (!$node->hasTranslation($language->getId())) {
+            continue;
+          }
+          $translation = $node->getTranslation($language->getId());
           $field = $this->visibleField($translation, $name);
           if (!$field) {
             continue;
           }
           foreach ($field->getValue() as $item) {
-            if ((string) $item['target_id'] === (string) $media->id()) {
+            $media = $wanted[(string) $item['target_id']] ?? NULL;
+            if ($media && $this->translation($node, $media, $language->getId())) {
               $this->addRow($rows, $translation, $field);
               break;
             }
@@ -196,11 +302,18 @@ final class MediaPlacements extends ControllerBase {
 
   /**
    * Verifies reusable Media blocks in current per-page layout overrides.
+   *
+   * @param list<\Drupal\media\MediaInterface> $items
+   *   Visualization Media whose current hosts should be listed.
    */
-  private function layouts(MediaInterface $media): array {
+  private function layouts(array $items): array {
     $table = 'node__layout_builder__layout';
-    if (!$this->database->schema()->tableExists($table)) {
+    if (!$items || !$this->database->schema()->tableExists($table)) {
       return [];
+    }
+    $wanted = [];
+    foreach ($items as $media) {
+      $wanted[$media->uuid()] = $media;
     }
     $nodes = $this->database->select('node_field_data', 'content');
     $nodes->addTag('node_access')->addMetaData('base_table', 'node_field_data');
@@ -215,7 +328,12 @@ final class MediaPlacements extends ControllerBase {
       default => 'LOCATE(%s, layouts.layout_builder__layout_section)',
     };
     $nodes->where(sprintf($contains, ':media_block') . ' > 0', [':media_block' => serialize(self::MEDIA_BLOCK)]);
-    $nodes->where(sprintf($contains, ':media_uuid') . ' > 0', [':media_uuid' => serialize($media->uuid())]);
+    $uuids = $nodes->orConditionGroup();
+    foreach (array_keys($wanted) as $index => $uuid) {
+      $placeholder = ':media_uuid' . $index;
+      $uuids->where(sprintf($contains, $placeholder) . ' > 0', [$placeholder => serialize($uuid)]);
+    }
+    $nodes->condition($uuids);
     $nodes->distinct()->fields('content', ['nid'])->orderBy('content.nid', 'DESC');
     /** @var \Drupal\Core\Database\Query\PagerSelectExtender $pager */
     $pager = $nodes->extend(PagerSelectExtender::class);
@@ -224,20 +342,22 @@ final class MediaPlacements extends ControllerBase {
     $rows = [];
     foreach ($this->entityTypeManager()->getStorage('node')->loadMultiple($ids) as $node) {
       foreach ($node->getTranslationLanguages() as $language) {
-        $translation = $this->translation($node, $media, $language->getId());
-        if (!$translation) {
-          continue;
-        }
         // Core deliberately denies viewing the raw layout field. Inspect its
         // section storage only to match the block ID and selected Media UUID.
         // The report outputs the visible host and a generic field label.
+        if (!$node->hasTranslation($language->getId())) {
+          continue;
+        }
+        $translation = $node->getTranslation($language->getId());
         $layout = $translation->hasField('layout_builder__layout') ? $translation->get('layout_builder__layout') : NULL;
         if (!$layout instanceof SectionListInterface) {
           continue;
         }
         foreach ($layout->getSections() as $section) {
           foreach ($section->getComponents() as $component) {
-            if ($component->getPluginId() === self::MEDIA_BLOCK && ($component->toArray()['configuration']['media_uuid'] ?? NULL) === $media->uuid()) {
+            $uuid = $component->toArray()['configuration']['media_uuid'] ?? NULL;
+            $media = is_string($uuid) ? ($wanted[$uuid] ?? NULL) : NULL;
+            if ($component->getPluginId() === self::MEDIA_BLOCK && $media && $this->translation($node, $media, $language->getId())) {
               $this->addRow($rows, $translation, $layout);
             }
           }
@@ -470,12 +590,14 @@ final class MediaPlacements extends ControllerBase {
   /**
    * Renders a keyboard-scrollable table without exposing raw index data.
    */
-  private function table(string $label, array $rows): array {
+  private function table(string $label, array $rows, bool $withdrawn = FALSE): array {
     $table = [
       '#type' => 'table',
       '#caption' => $label,
       '#header' => [$this->t('Page'), $this->t('Language'), $this->t('Status'), $this->t('Fields')],
-      '#empty' => $this->t('No visible placements were verified.'),
+      '#empty' => $withdrawn
+        ? $this->t('No visible placements of a withdrawn visualization were verified. Shared layout defaults, historical revisions, text over 128 KiB, indexed rows beyond 250, deeper nesting and pages you cannot view are omitted.')
+        : $this->t('No visible placements were verified.'),
     ];
     foreach ($rows as $row) {
       $table['#rows'][] = [

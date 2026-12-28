@@ -6,7 +6,10 @@ namespace Drupal\visualizations\Plugin\EntityReferenceSelection;
 
 use Drupal\Core\Entity\Attribute\EntityReferenceSelection;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\media\MediaInterface;
 use Drupal\media\Plugin\EntityReferenceSelection\MediaSelection;
+use Drupal\visualizations\Catalog;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Limits the inventory picker to Media this account can actually view.
@@ -19,6 +22,20 @@ use Drupal\media\Plugin\EntityReferenceSelection\MediaSelection;
   weight: 1,
 )]
 final class ReportMediaSelection extends MediaSelection {
+
+  /**
+   * Catalog used to hide still-approved items from the Withdrawn filter.
+   */
+  protected Catalog $catalog;
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
+    $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
+    $instance->catalog = $container->get('visualizations.catalog');
+    return $instance;
+  }
 
   /**
    * {@inheritdoc}
@@ -43,13 +60,36 @@ final class ReportMediaSelection extends MediaSelection {
    * Rechecks Media translation access after the indexed candidate query.
    */
   private function visibleIds(array $ids): array {
+    $withdrawn = !empty($this->configuration['withdrawn']);
     $visible = [];
     foreach ($this->entityTypeManager->getStorage('media')->loadMultiple($ids) as $id => $media) {
-      if ($this->entityRepository->getTranslationFromContext($media)->access('view', $this->currentUser)) {
-        $visible[] = $id;
+      $translation = $this->entityRepository->getTranslationFromContext($media);
+      if (!$translation->access('view', $this->currentUser)) {
+        continue;
       }
+      if ($withdrawn && !$this->withdrawnCatalog($translation)) {
+        continue;
+      }
+      $visible[] = $id;
     }
     return $visible;
+  }
+
+  /**
+   * Requires a readable visualization field whose catalog item is withdrawn.
+   */
+  private function withdrawnCatalog(MediaInterface $media): bool {
+    $source = $media->getSource();
+    $name = $source->getConfiguration()['source_field'] ?? '';
+    if ($source->getPluginId() !== 'visualization' || !$media->hasField($name)) {
+      return FALSE;
+    }
+    $field = $media->get($name);
+    if (!$field->access('view', $this->currentUser)) {
+      return FALSE;
+    }
+    $value = (string) ($field->getValue()[0]['value'] ?? '');
+    return $value !== '' && !$this->catalog->approved($value);
   }
 
 }
