@@ -10,13 +10,18 @@ uses each page’s original language. Closing a placement releases its
 MapLibre WebGL context. Help works without the optional
 [Tour](https://www.drupal.org/project/tour) module.
 
+Maps respect the visitor’s reduced motion preference. Charts retain their
+native markup on Drupal 10.3 when [Charts](https://www.drupal.org/project/charts)
+is enabled. The test suite now covers upgrades from all three alphas,
+configuration imports, rollback, keyboard navigation and scriptless pages.
+
 Rebuild Drupal caches after updating. The update requires no new
 permissions or configuration. See issues
 [#1](https://git.drupalcode.org/project/visualizations/-/work_items/1)
 through
 [#11](https://git.drupalcode.org/project/visualizations/-/work_items/11)
-for remaining qualification work. This candidate does not close those
-issues.
+for remaining qualification work. This release leaves those
+issues open.
 
 ## 1.0.0-alpha3
 

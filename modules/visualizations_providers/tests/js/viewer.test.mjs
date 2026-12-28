@@ -47,7 +47,10 @@ function setup() {
   const Drupal = { behaviors: {}, t: (text) => text };
   const once = (key, selector, context) => [context];
   once.remove = once;
-  const window = { location: { origin: 'https://example.org' } };
+  const window = {
+    location: { origin: 'https://example.org' },
+    matchMedia: () => ({ matches: false }),
+  };
   vm.runInNewContext(source, {
     window,
     Drupal,
@@ -249,6 +252,42 @@ test('MapLibre uses longitude first, local raster tiles and cleanup', async () =
   assert.equal(stopped, true);
   assert.equal(lost, true);
   assert.equal(removed, true);
+});
+
+test('reduced motion disables Leaflet and MapLibre animation', async () => {
+  const { add, head, window } = setup();
+  window.matchMedia = () => ({ matches: true });
+  let leafletOptions;
+  let maplibreOptions;
+  window.L = {
+    map: (element, options) => {
+      leafletOptions = options;
+      return { setView() {}, remove() {} };
+    },
+    tileLayer: () => ({ on: () => ({ addTo() {} }) }),
+  };
+  window.maplibregl = {
+    Map: class {
+      constructor(settings) {
+        maplibreOptions = settings;
+      }
+
+      on() {}
+
+      addControl() {}
+
+      remove() {}
+    },
+    NavigationControl: class {},
+  };
+  const leaflet = add('leaflet');
+  const maplibre = add('maplibre');
+  const opening = [leaflet.button.click(), maplibre.button.click()];
+  head.children.forEach((asset) => asset.onload());
+  await Promise.all(opening);
+  assert.equal(leafletOptions.fadeAnimation, false);
+  assert.equal(leafletOptions.zoomAnimation, false);
+  assert.equal(maplibreOptions.fadeDuration, 0);
 });
 
 test('unavailable SDK leaves the alternative and a status message', async () => {

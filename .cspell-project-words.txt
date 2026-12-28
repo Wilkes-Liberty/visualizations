@@ -12,10 +12,13 @@ maplibregl
 natcasesort
 nord
 pgsql
+playwright
 powerbi
 primem
+privé
 rescanned
 sentier
+sentiers
 shapefile
 shapefiles
 tetrahedron

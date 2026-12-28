@@ -22,6 +22,19 @@ Keep credentials, user data and private site details out of reports.
    module=web/modules/contrib/visualizations
    vendor/bin/phpcs --standard=Drupal,DrupalPractice --extensions=php,module,inc,install,test,profile,theme,yml "$module"
    vendor/bin/phpunit -c web/core/phpunit.xml.dist "$module/tests/src"
+   node --test "$module/modules/visualizations_providers/tests/js/viewer.test.mjs"
+   ```
+
+   For a full qualification lab, including optional integrations when
+   Composer can resolve them, use the scripts under `tests/harness`:
+
+   ```sh
+   tests/harness/prepare-lab.sh d11 --install-site
+   tests/harness/run-phpunit.sh d11
+   tests/harness/prepare-lab.sh d103
+   tests/harness/run-phpunit.sh d103
+   tests/harness/run-upgrade.sh d11
+   tests/harness/run-playwright.sh d11
    ```
 
 4. Open a pull request against `1.x`. Link the Drupal.org issue, explain
