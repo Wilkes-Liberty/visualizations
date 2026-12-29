@@ -24,9 +24,13 @@ use Drupal\file\FileRepositoryInterface;
 use Drupal\media\MediaInterface;
 use Drupal\upload_guard\PackageInspector;
 use Drupal\upload_guard\UnsupportedMemberException;
+use Drupal\visualizations\AttributeTableDraftInterface;
+use Drupal\visualizations\DbfLimitException;
+use Drupal\visualizations\DbfReaderInterface;
+use Drupal\visualizations\MalformedDbfException;
 use Drupal\visualizations_package\InspectionQueue;
 use Drupal\visualizations_package\MissingComponentsException;
-use Drupal\visualizations_package\Package;
+use Drupal\visualizations_package\ReviewedPackage;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -51,6 +55,9 @@ final class ImportForm extends FormBase {
     protected InspectionQueue $queue,
     protected TimeInterface $clock,
     protected DateFormatterInterface $dates,
+    protected ReviewedPackage $review,
+    protected DbfReaderInterface $dbfReader,
+    protected AttributeTableDraftInterface $tableDrafts,
   ) {}
 
   /**
@@ -69,6 +76,9 @@ final class ImportForm extends FormBase {
       $container->get('visualizations_package.inspections'),
       $container->get('datetime.time'),
       $container->get('date.formatter'),
+      $container->get('visualizations_package.review'),
+      $container->get('visualizations.dbf_reader'),
+      $container->get('visualizations.attribute_table_draft'),
     );
   }
 
@@ -130,6 +140,7 @@ final class ImportForm extends FormBase {
         '#required' => TRUE,
         '#maxlength' => 2000,
       ];
+      $form += $this->attributeTableElements($preview);
     }
     else {
       $form['archive'] = [
@@ -296,6 +307,16 @@ final class ImportForm extends FormBase {
     if (trim((string) $form_state->getValue('alternative')) === '') {
       $form_state->setErrorByName('alternative', $this->t('The Text alternative field is required. Describe the important features, source and findings.'));
     }
+    $columns = $this->selectedAttributeColumns($form_state);
+    if ($columns === []) {
+      return;
+    }
+    if (!trim((string) $form_state->getValue('attribute_caption'))) {
+      $form_state->setErrorByName('attribute_caption', $this->t('Enter a table caption.'));
+    }
+    if (!trim((string) $form_state->getValue('attribute_summary'))) {
+      $form_state->setErrorByName('attribute_summary', $this->t('Enter a table summary for screen readers.'));
+    }
   }
 
   /**
@@ -345,7 +366,18 @@ final class ImportForm extends FormBase {
         $form_state->setRedirect('visualizations_package.import');
         return;
       }
-      $result = $this->inspector->inspect($file, Package::inspect(...), $preview['digest'] ?? NULL);
+      $attributeTable = NULL;
+      $result = $this->inspector->inspect($file, function (array $entries, string $digest) use ($form_state, &$attributeTable): array {
+        $result = $this->review->inspect($entries, $digest);
+        $columns = $this->currentUser()->hasPermission('draft visualization attribute tables')
+          ? $this->selectedAttributeColumns($form_state)
+          : [];
+        $dbf = $columns === [] ? NULL : $this->review->dbf($entries);
+        if ($dbf !== NULL) {
+          $attributeTable = $this->dbfReader->read($dbf['path'], $columns, $dbf['encoding']);
+        }
+        return $result;
+      }, $preview['digest'] ?? NULL);
       if (!$preview) {
         // Keep bytes and temporary paths out of the cached form state.
         unset($result['data']);
@@ -363,6 +395,14 @@ final class ImportForm extends FormBase {
         throw new \RuntimeException();
       }
       $this->saveDraft($file, $result, $form_state);
+      if ($attributeTable !== NULL) {
+        $this->tableDrafts->saveDraft(
+          $attributeTable,
+          (string) $form_state->getValue('attribute_caption'),
+          (string) $form_state->getValue('attribute_summary'),
+          $this->currentUser(),
+        );
+      }
       if (isset($preview['token'])) {
         $this->queue->forget($preview['token']);
       }
@@ -384,6 +424,9 @@ final class ImportForm extends FormBase {
       }
       elseif ($error instanceof MissingComponentsException) {
         $this->messenger()->addError($this->t('Add the missing components and try again. Missing files or types: @names.', ['@names' => implode(', ', $error->names)]));
+      }
+      elseif ($error instanceof MalformedDbfException || $error instanceof DbfLimitException) {
+        $this->messenger()->addError($this->t('The scanned attribute table could not be turned into a data table. Choose supported fields within the configured limits. The package was not saved.'));
       }
       else {
         $this->messenger()->addError($this->t('Import stopped. Include one glTF and all referenced files, or one matching SHP, SHX, DBF and PRJ set. Remove extra files. Check private storage, scanner and draft permissions before retrying.'));
@@ -476,6 +519,74 @@ final class ImportForm extends FormBase {
       throw $error;
     }
     $archive->delete();
+  }
+
+  /**
+   * Adds optional field selection when a scanned shapefile has DBF columns.
+   *
+   * @param array<string, mixed> $preview
+   *   Inspected package metadata.
+   *
+   * @return array<string, mixed>
+   *   Form elements, or empty when the author cannot draft a table.
+   */
+  private function attributeTableElements(array $preview): array {
+    $fields = $preview['attribute_fields'] ?? NULL;
+    if (!is_array($fields) || $fields === []
+      || !$this->currentUser()->hasPermission('draft visualization attribute tables')) {
+      return [];
+    }
+    $options = [];
+    foreach ($fields as $field) {
+      if (!is_array($field) || !is_string($field['name'] ?? NULL)) {
+        continue;
+      }
+      $options[$field['name']] = $field['name'] . ' (' . ($field['type'] ?? '?') . ')';
+    }
+    if ($options === []) {
+      return [];
+    }
+    return [
+      'attribute_table' => [
+        '#type' => 'fieldset',
+        '#title' => $this->t('Accessible data table'),
+        '#description' => $this->t('Optional. Select fields to save an unpublished HTML table for review. The table is never published automatically.'),
+        'attribute_columns' => [
+          '#type' => 'checkboxes',
+          '#title' => $this->t('Attribute fields to include'),
+          '#description' => $this->t('Choose one or more scanned attribute fields. Each selected field becomes a column in the draft table.'),
+          '#options' => $options,
+        ],
+        'attribute_caption' => [
+          '#type' => 'textfield',
+          '#title' => $this->t('Table caption'),
+          '#description' => $this->t('A short visible title announced with the table. Required when you select fields.'),
+          '#maxlength' => 255,
+        ],
+        'attribute_summary' => [
+          '#type' => 'textarea',
+          '#title' => $this->t('Table summary'),
+          '#description' => $this->t('Describe how to read the table for people using a screen reader. Required when you select fields. This is stored with the unpublished draft.'),
+          '#maxlength' => 2000,
+        ],
+      ],
+    ];
+  }
+
+  /**
+   * Returns selected shapefile attribute names.
+   *
+   * @return list<string>
+   *   Field names in form order.
+   */
+  private function selectedAttributeColumns(FormStateInterface $form_state): array {
+    $selected = [];
+    foreach ((array) $form_state->getValue('attribute_columns') as $name => $value) {
+      if (is_string($name) && $name !== '' && $value !== 0 && $value !== '0' && $value !== NULL && $value !== FALSE) {
+        $selected[] = $name;
+      }
+    }
+    return $selected;
   }
 
 }

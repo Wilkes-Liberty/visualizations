@@ -21,3 +21,34 @@ visualizations.media_placements:
     _title: 'Media placements'
   requirements:
     _permission: 'access visualization reports'
+
+visualizations.attribute_table.draft:
+  path: '/admin/content/visualizations/attribute-tables/draft/{file}'
+  defaults:
+    _form: '\Drupal\visualizations\Form\AttributeTableDraftForm'
+    _title: 'Draft an accessible data table'
+  requirements:
+    _permission: 'draft visualization attribute tables'
+    _custom_access: 'visualizations.scanned_dbf_access:access'
+    file: \d+
+  options:
+    parameters:
+      file:
+        type: entity:file
+    no_cache: true
+
+entity.visualization_attribute_table.canonical:
+  path: '/admin/content/visualizations/attribute-tables/{visualization_attribute_table}'
+  defaults:
+    _entity_view: 'visualization_attribute_table'
+    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::title'
+  requirements:
+    _entity_access: 'visualization_attribute_table.view'
+
+entity.visualization_attribute_table.collection:
+  path: '/admin/content/visualizations/attribute-tables'
+  defaults:
+    _entity_list: 'visualization_attribute_table'
+    _title: 'Visualization attribute tables'
+  requirements:
+    _permission: 'review visualization attribute tables'

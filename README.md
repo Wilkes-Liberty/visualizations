@@ -31,6 +31,11 @@ columns. Tab again to follow links or open the operations menu.
 3. Give trusted reviewers **View the visualization library and placements**.
    Open **Content → Visualizations → Library** to confirm available choices.
    Provider settings require their own administrative permission.
+   After a shapefile package is scanned, authors with **Draft accessible
+   tables from shapefile attributes** can choose DBF fields and save an
+   unpublished data table. Reviewers with **Review visualization attribute
+   tables** check it under **Content → Visualizations → Attribute tables**.
+   Saving a table never publishes it.
 
 ## Publish once and reuse
 

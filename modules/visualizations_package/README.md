@@ -44,12 +44,15 @@ temporary upload. If an inspection is running, wait for it to finish and
 retry cancellation.
 
 Check the names and format details, supply a Media name and meaningful text
-alternative, then choose **Save draft**. Confirmation scans the ZIP and
-each member again in the foreground, verifies the reviewed digest and
-checks permissions and the latest target revision. A changed upload or
-stale revision requires a new review. A replacement creates a separate
-draft file and preserves the previous revision. Use the regular editorial
-workflow for publication or rollback.
+alternative, then choose **Save draft**. For a shapefile, authors who may
+draft attribute tables can select DBF fields, a caption and a screen-reader
+summary. That table is stored unpublished for review and is never published
+by this import. Confirmation scans the ZIP and each member again in the
+foreground, verifies the reviewed digest and checks permissions and the
+latest target revision. A changed upload or stale revision requires a new
+review. A replacement creates a separate draft file and preserves the
+previous revision. Use the regular editorial workflow for publication or
+rollback.
 
 ## Operate and verify
 

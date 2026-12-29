@@ -16,9 +16,9 @@ use Drupal\media\MediaTypeInterface;
  * Removes Visualization fields so core's field uninstall validator can pass.
  *
  * Uninstalling Visualizations deletes media of the Visualization source,
- * those media types, and remaining Visualization field storages. Field data
- * is purged in this request. Drupal otherwise blocks uninstall while any
- * Visualization field remains (DEV-2466).
+ * those media types, remaining Visualization field storages, and unpublished
+ * attribute tables. Field data is purged in this request. Drupal otherwise
+ * blocks uninstall while any Visualization field remains (DEV-2466).
  */
 final class UninstallValidator implements ModuleUninstallValidatorInterface {
 
@@ -88,6 +88,23 @@ final class UninstallValidator implements ModuleUninstallValidatorInterface {
       $this->purgeBatch();
     }
     $this->entityFieldManager->clearCachedFieldDefinitions();
+    $this->deleteAttributeTables();
+  }
+
+  /**
+   * Deletes unpublished attribute tables so core content checks can pass.
+   */
+  private function deleteAttributeTables(): void {
+    if (!$this->entityTypeManager->hasDefinition('visualization_attribute_table')) {
+      return;
+    }
+    $storage = $this->entityTypeManager->getStorage('visualization_attribute_table');
+    $ids = $storage->getQuery()
+      ->accessCheck(FALSE)
+      ->execute();
+    if ($ids) {
+      $storage->delete($storage->loadMultiple($ids));
+    }
   }
 
   /**

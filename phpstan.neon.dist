@@ -5,6 +5,7 @@ parameters:
     - modules
     - tests
     - visualizations.module
+    - visualizations.install
   excludePaths:
     - tests/harness
     - tests/playwright
