@@ -5,8 +5,10 @@
  * Registers Media placements, the optional ArcGIS catalog and module help.
  */
 
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\visualizations\Hook\AttributeTableHooks;
 use Drupal\visualizations\Hook\HelpHooks;
 use Drupal\visualizations\Hook\VisualizationsInfoHooks;
 
@@ -16,6 +18,14 @@ use Drupal\visualizations\Hook\VisualizationsInfoHooks;
 #[LegacyHook]
 function visualizations_help($route_name, RouteMatchInterface $route_match): ?string {
   return \Drupal::classResolver(HelpHooks::class)->help($route_name, $route_match);
+}
+
+/**
+ * Implements hook_entity_presave().
+ */
+#[LegacyHook]
+function visualizations_entity_presave(EntityInterface $entity): void {
+  \Drupal::classResolver(AttributeTableHooks::class)->presave($entity);
 }
 
 /**

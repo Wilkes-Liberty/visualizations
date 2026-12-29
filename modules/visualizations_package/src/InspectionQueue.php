@@ -32,6 +32,7 @@ final class InspectionQueue {
     private readonly LockBackendInterface $lock,
     private readonly PackageInspector $inspector,
     private readonly TimeInterface $time,
+    private readonly ReviewedPackage $review,
   ) {}
 
   /**
@@ -166,7 +167,7 @@ final class InspectionQueue {
         throw new \RuntimeException();
       }
       $details = json_decode($row['details'], TRUE, 8, JSON_THROW_ON_ERROR);
-      $result = $this->inspector->inspect($file, Package::inspect(...));
+      $result = $this->inspector->inspect($file, $this->review->inspect(...));
       unset($result['data']);
       $details += $result + ['source' => $file->getFilename()];
       $state = 'ready';

@@ -21,3 +21,9 @@ visualizations.media_placements:
   route_name: visualizations.media_placements
   parent_id: visualizations.admin_content
   weight: -8
+
+visualizations.attribute_tables:
+  title: 'Attribute tables'
+  route_name: entity.visualization_attribute_table.collection
+  parent_id: visualizations.admin_content
+  weight: 5
