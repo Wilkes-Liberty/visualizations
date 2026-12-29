@@ -10,3 +10,14 @@ services:
   visualizations_package.review:
     class: Drupal\visualizations_package\ReviewedPackage
     arguments: ['@visualizations.dbf_reader']
+  Drupal\visualizations_package\Hook\PackageHooks:
+    class: Drupal\visualizations_package\Hook\PackageHooks
+    arguments:
+      - '@keyvalue'
+      - '@request_stack'
+      - '@visualizations_package.inspections'
+  Drupal\visualizations_package\Hook\RequirementsHooks:
+    class: Drupal\visualizations_package\Hook\RequirementsHooks
+    arguments:
+      - '@extension.list.module'
+      - '%app.root%'

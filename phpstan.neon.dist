@@ -35,8 +35,44 @@ parameters:
       reportUnmatched: false
     -
       identifier: attribute.notFound
+      message: '#LegacyHook#'
+      path: modules/visualizations_providers/*.module
+      reportUnmatched: false
+    -
+      identifier: attribute.notFound
+      message: '#LegacyHook#'
+      path: modules/visualizations_package/*.module
+      reportUnmatched: false
+    -
+      identifier: attribute.notFound
       message: '#Drupal\\\\Core\\\\Hook\\\\Attribute\\\\Hook#'
       path: src/Hook/*.php
+      reportUnmatched: false
+    -
+      identifier: attribute.notFound
+      message: '#Drupal\\\\Core\\\\Hook\\\\Attribute\\\\Hook#'
+      path: modules/visualizations_providers/src/Hook/*.php
+      reportUnmatched: false
+    -
+      identifier: attribute.notFound
+      message: '#Drupal\\\\Core\\\\Hook\\\\Attribute\\\\Hook#'
+      path: modules/visualizations_package/src/Hook/*.php
+      reportUnmatched: false
+    # InstallRequirementsInterface exists from Drupal 11.2. Drupal 10.3 never loads this class.
+    -
+      identifier: class.notFound
+      message: '#InstallRequirementsInterface#'
+      path: modules/visualizations_package/src/Install/Requirements/*.php
+      reportUnmatched: false
+    -
+      identifier: class.notFound
+      message: '#InstallRequirementsInterface#'
+      path: modules/visualizations_package/visualizations_package.install
+      reportUnmatched: false
+    -
+      identifier: attribute.notFound
+      message: '#PHPUnit.*RunTestsInSeparateProcesses#'
+      path: modules/visualizations_providers/tests/src/Functional/*.php
       reportUnmatched: false
     # Only core versions without FileReferenceResolver need the legacy reset.
     -

@@ -6,14 +6,16 @@
  */
 
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\visualizations\Hook\AttributeTableHooks;
 use Drupal\visualizations\Hook\HelpHooks;
+use Drupal\visualizations\Hook\VisualizationsInfoHooks;
 
 /**
  * Implements hook_help().
  */
-#[\Drupal\Core\Hook\Attribute\LegacyHook]
+#[LegacyHook]
 function visualizations_help($route_name, RouteMatchInterface $route_match): ?string {
   return \Drupal::classResolver(HelpHooks::class)->help($route_name, $route_match);
 }
@@ -21,7 +23,7 @@ function visualizations_help($route_name, RouteMatchInterface $route_match): ?st
 /**
  * Implements hook_entity_presave().
  */
-#[\Drupal\Core\Hook\Attribute\LegacyHook]
+#[LegacyHook]
 function visualizations_entity_presave(EntityInterface $entity): void {
   \Drupal::classResolver(AttributeTableHooks::class)->presave($entity);
 }
@@ -29,23 +31,7 @@ function visualizations_entity_presave(EntityInterface $entity): void {
 /**
  * Implements hook_visualizations_info().
  */
+#[LegacyHook]
 function visualizations_visualizations_info(): array {
-  $providers = ['visualizations_media' => []];
-  if (!\Drupal::moduleHandler()->moduleExists('arcgis')) {
-    return $providers;
-  }
-  $config = \Drupal::config('arcgis.settings');
-  $provider = [
-    'settings' => 'arcgis.settings',
-    'tags' => $config->getCacheTags(),
-    'items' => [],
-  ];
-  // Derive the library from current approvals so it never needs a second sync.
-  foreach ($config->get('catalog') ?? [] as $id => $item) {
-    $provider['items'][$id] = [
-      'label' => $item['name'] . ' (' . substr($id, -6) . ')',
-      'configuration' => ['portal_id' => $id],
-    ];
-  }
-  return $providers + ['arcgis_item' => $provider];
+  return \Drupal::classResolver(VisualizationsInfoHooks::class)->info();
 }

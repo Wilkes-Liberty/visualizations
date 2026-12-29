@@ -14,3 +14,5 @@ services:
     autowire: true
   Drupal\visualizations\Hook\AttributeTableHooks:
     autowire: true
+  Drupal\visualizations\Hook\VisualizationsInfoHooks:
+    autowire: true
