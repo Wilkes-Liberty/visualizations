@@ -1,0 +1,7 @@
+visualizations_lifecycle_test.ajax:
+  path: '/visualizations-lifecycle-test/ajax'
+  defaults:
+    _form: '\Drupal\visualizations_lifecycle_test\Form\AjaxPlacements'
+    _title: 'Lifecycle AJAX placements'
+  requirements:
+    _access: 'TRUE'

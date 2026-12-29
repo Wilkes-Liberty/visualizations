@@ -13,8 +13,8 @@ const source = readFileSync(
   'utf8',
 );
 
-function element(type) {
-  return {
+function element(type, document) {
+  const node = {
     type,
     children: [],
     hidden: true,
@@ -31,6 +31,15 @@ function element(type) {
     replaceChildren() {
       this.children = [];
     },
+    contains(other) {
+      return (
+        other === this ||
+        this.children.some((child) => child === other || child.contains?.(other))
+      );
+    },
+    focus() {
+      document.activeElement = this;
+    },
     addEventListener(name, callback) {
       this[name] = callback;
     },
@@ -40,33 +49,55 @@ function element(type) {
       }
     },
   };
+  return node;
 }
 
 function setup() {
-  const head = element('head');
+  const observers = { active: 0 };
   const Drupal = { behaviors: {}, t: (text) => text };
   const once = (key, selector, context) => [context];
   once.remove = once;
+  const document = {
+    activeElement: null,
+    body: { type: 'body', children: [], contains() { return false; } },
+  };
+  document.head = element('head', document);
+  document.createElement = (type) => element(type, document);
+  document.activeElement = document.body;
   const window = {
     location: { origin: 'https://example.org' },
     matchMedia: () => ({ matches: false }),
+    document,
+    ResizeObserver: class {
+      constructor() {
+        observers.active += 1;
+      }
+
+      observe() {}
+
+      disconnect() {
+        observers.active -= 1;
+      }
+    },
   };
   vm.runInNewContext(source, {
     window,
     Drupal,
     URL,
     once,
-    document: { head, createElement: element },
+    document,
     drupalSettings: { path: { baseUrl: '/site/' } },
   });
   const behavior = Drupal.behaviors.publicVisualizations;
   return {
-    head,
+    head: document.head,
     window,
+    document,
+    observers,
     add(kind, url) {
-      const button = element('button');
-      const stage = element('div');
-      const status = element('p');
+      const button = element('button', document);
+      const stage = element('div', document);
+      const status = element('p', document);
       const targets = {
         button,
         '.public-visualization__stage': stage,
@@ -83,12 +114,18 @@ function setup() {
           zoom: '8',
         },
         querySelector: (selector) => targets[selector],
+        contains: (other) =>
+          other === viewer ||
+          button.contains(other) ||
+          stage.contains(other) ||
+          status.contains(other),
       };
       behavior.attach(viewer);
       return {
         button,
         stage,
         status,
+        viewer,
         detach: () => behavior.detach(viewer, {}, 'unload'),
       };
     },
@@ -402,4 +439,77 @@ test('retry shares a new stylesheet and keeps the loaded script', async () => {
   await Promise.all(retry);
   assert.equal(first.stage.children.length, 1);
   assert.equal(second.stage.children.length, 1);
+});
+
+test('a failed library keeps the alternative and restores keyboard focus', async () => {
+  const { add, head, document, window } = setup();
+  let onError;
+  window.L = {
+    map: () => ({
+      setView() {},
+      remove() {},
+      invalidateSize() {},
+    }),
+    tileLayer: () => ({
+      on(name, callback) {
+        onError = callback;
+        return { addTo() {} };
+      },
+    }),
+  };
+  const map = add('leaflet');
+  const opening = map.button.click();
+  head.children.forEach((asset) => asset.onload());
+  await opening;
+  map.button.focus();
+  document.activeElement = map.stage.children[0];
+  onError();
+  assert.equal(map.stage.children.length, 0);
+  assert.match(map.status.textContent, /unavailable/);
+  assert.equal(document.activeElement, map.button);
+  const retry = map.button.click();
+  await retry;
+  assert.equal(map.stage.children.length, 1);
+
+  const other = add('leaflet');
+  const second = other.button.click();
+  await second;
+  document.activeElement = document.body;
+  onError();
+  assert.equal(document.activeElement, document.body);
+  assert.match(other.status.textContent, /unavailable/);
+});
+
+test('detach releases resize observers so a later control still fires once', async () => {
+  const { add, head, window, observers } = setup();
+  let resized = 0;
+  window.L = {
+    map: () => ({
+      setView() {},
+      remove() {},
+      invalidateSize() {
+        resized += 1;
+      },
+    }),
+    tileLayer: () => ({ on: () => ({ addTo() {} }) }),
+  };
+  const first = add('leaflet');
+  const opening = first.button.click();
+  head.children.forEach((asset) => asset.onload());
+  await opening;
+  assert.equal(observers.active, 1);
+  first.detach();
+  assert.equal(observers.active, 0);
+  const second = add('leaflet');
+  let clicks = 0;
+  const original = second.button.click;
+  second.button.click = async function click() {
+    clicks += 1;
+    return original.call(this);
+  };
+  await second.button.click();
+  assert.equal(clicks, 1);
+  assert.equal(second.stage.children.length, 1);
+  second.detach();
+  assert.equal(observers.active, 0);
 });

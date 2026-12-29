@@ -23,6 +23,12 @@
  * - Attach viewer libraries only when a local asset is present and the
  *   visitor can use the viewer. Never inject scripts, raw HTML, credentials
  *   or private file paths into render arrays or publicData().
+ * - Register Drupal.behaviors with once() so repeated placements share one
+ *   library download and one handler per element. On detach with trigger
+ *   "unload", call once.remove() and release listeners, observers,
+ *   animation frames and GPU resources. Visitors who never open a view
+ *   must not download the engine. See the lifecycle test module for two
+ *   local example providers.
  * - Return cache tags for approvals and cache contexts for language and
  *   permissions. Recheck access on every build.
  * - Implementing \Drupal\visualizations\DataProviderInterface is optional
