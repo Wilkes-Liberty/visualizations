@@ -13,6 +13,8 @@ services:
       - '@keyvalue'
       - '@request_stack'
       - '@visualizations_package.inspections'
+  Drupal\visualizations_package\Hook\HelpHooks:
+    autowire: true
   Drupal\visualizations_package\Hook\RequirementsHooks:
     class: Drupal\visualizations_package\Hook\RequirementsHooks
     arguments:

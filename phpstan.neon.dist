@@ -18,6 +18,16 @@ parameters:
     -
       identifier: attribute.notFound
       message: '#PHPUnit.*RunTestsInSeparateProcesses#'
+      path: tests/src/Kernel/*.php
+      reportUnmatched: false
+    -
+      identifier: attribute.notFound
+      message: '#PHPUnit.*RunTestsInSeparateProcesses#'
+      path: modules/visualizations_package/tests/src/Kernel/*.php
+      reportUnmatched: false
+    -
+      identifier: attribute.notFound
+      message: '#PHPUnit.*RunTestsInSeparateProcesses#'
       path: modules/visualizations_package/tests/src/Functional/*.php
       reportUnmatched: false
     # Drupal 10.3 has no LegacyRequirementsHook; PHPUnit 9 ignores the attribute.
@@ -72,6 +82,16 @@ parameters:
       identifier: attribute.notFound
       message: '#PHPUnit.*RunTestsInSeparateProcesses#'
       path: modules/visualizations_providers/tests/src/Functional/*.php
+      reportUnmatched: false
+    # Drupal 10.3 has no install_check_class_requirements().
+    -
+      identifier: function.notFound
+      message: '#install_check_class_requirements#'
+      path: modules/visualizations_package/tests/src/Kernel/InstallRequirementsTest.php
+      reportUnmatched: false
+    -
+      identifier: method.alreadyNarrowedType
+      path: modules/visualizations_package/tests/src/Kernel/InstallRequirementsTest.php
       reportUnmatched: false
     # Only core versions without FileReferenceResolver need the legacy reset.
     -

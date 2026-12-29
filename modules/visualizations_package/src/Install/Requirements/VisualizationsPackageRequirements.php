@@ -16,6 +16,9 @@ final class VisualizationsPackageRequirements implements InstallRequirementsInte
    * {@inheritdoc}
    */
   public static function getRequirements(): array {
+    // Drupal 11.2+ require()s only this file before the module namespace is
+    // registered. Load the shared evaluator directly.
+    require_once dirname(__DIR__, 2) . '/PackageRequirements.php';
     return PackageRequirements::evaluate(
       \Drupal::service('extension.list.module')->getList(),
       \Drupal::root(),
