@@ -1,4 +1,6 @@
 services:
+  Drupal\visualizations_providers\Hook\HelpHooks:
+    autowire: true
   Drupal\visualizations_providers\Hook\ThemeHooks:
     autowire: true
   Drupal\visualizations_providers\Hook\VisualizationsInfoHooks:
