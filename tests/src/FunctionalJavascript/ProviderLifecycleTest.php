@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\visualizations\FunctionalJavascript;
 
+use Drupal\FunctionalJavascriptTests\DrupalSelenium2Driver;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\layout_builder\Entity\LayoutBuilderEntityViewDisplay;
 use Drupal\layout_builder\Section;
@@ -149,7 +150,15 @@ final class ProviderLifecycleTest extends WebDriverTestBase {
     $this->assertJsCondition(
       'document.activeElement === document.querySelector("[data-lifecycle-viewer=alpha] button")',
     );
-    $this->getSession()->getPage()->findButton('Open Alpha view')->keyPress('enter');
+    $this->getSession()->executeScript(
+      'document.querySelector("[data-lifecycle-viewer=alpha] [role=status]").textContent = ""',
+    );
+    $driver = $this->getSession()->getDriver();
+    $this->assertInstanceOf(DrupalSelenium2Driver::class, $driver);
+    // Send a real Enter key, which a synthetic key event does not reproduce.
+    $driver->getWebDriverSession()
+      ->element('css selector', '[data-lifecycle-viewer="alpha"] button')
+      ->postValue(['text' => "\u{E007}"]);
     $assert->waitForText('The view is unavailable. Please use the text alternative.');
     $this->assertJsCondition(
       'document.activeElement === document.querySelector("[data-lifecycle-viewer=alpha] button")',

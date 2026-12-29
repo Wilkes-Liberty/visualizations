@@ -38,7 +38,7 @@ final class SettingsFormTest extends BrowserTestBase {
   /**
    * {@inheritdoc}
    */
-  protected $defaultTheme = 'claro';
+  protected $defaultTheme = 'starterkit_theme';
 
   /**
    * {@inheritdoc}

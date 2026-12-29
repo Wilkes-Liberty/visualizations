@@ -39,7 +39,7 @@ final class ModuleAssetTest extends BrowserTestBase {
   /**
    * {@inheritdoc}
    */
-  protected $defaultTheme = 'claro';
+  protected $defaultTheme = 'starterkit_theme';
 
   /**
    * Declared CSS and JS files exist on disk and contain no dangling maps.
@@ -51,17 +51,15 @@ final class ModuleAssetTest extends BrowserTestBase {
         foreach ($library['js'] ?? [] as $file) {
           $this->assertDeclaredAsset($file, FALSE);
         }
-        foreach ($library['css'] ?? [] as $files) {
-          foreach ($files as $file) {
-            $this->assertDeclaredAsset($file, TRUE);
-          }
+        foreach ($library['css'] ?? [] as $file) {
+          $this->assertDeclaredAsset($file, TRUE);
         }
       }
     }
   }
 
   /**
-   * Module routes do not emit relative asset URLs that 404 under Claro.
+   * Module routes do not emit relative asset URLs that 404.
    */
   public function testModuleRoutesHaveNoMissingAssets(): void {
     $this->drupalPlaceBlock('system_main_block');
@@ -87,7 +85,8 @@ final class ModuleAssetTest extends BrowserTestBase {
         }
         $this->assertTrue(str_starts_with($url, '/'), sprintf('Relative asset %s on %s would 404.', $url, $path));
         if (str_contains($url, 'visualizations')) {
-          $file = $this->root . parse_url($url, PHP_URL_PATH);
+          $base = (string) parse_url($this->baseUrl, PHP_URL_PATH);
+          $file = $this->root . substr((string) parse_url($url, PHP_URL_PATH), strlen($base));
           $this->assertFileExists($file, sprintf('Missing asset %s referenced from %s.', $url, $path));
         }
       }

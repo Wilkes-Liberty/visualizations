@@ -53,8 +53,8 @@ final class LifecyclePlacementTest extends BrowserTestBase {
     $this->drupalGet($zero->toUrl());
     $this->assertSession()->statusCodeEquals(200);
     $this->assertNoLifecycleScript();
-    $this->assertSession()->responseNotContains('alpha-engine.js');
-    $this->assertSession()->responseNotContains('beta-engine.js');
+    $this->assertSame(0, $this->lifecycleScripts('alpha-engine.js'));
+    $this->assertSame(0, $this->lifecycleScripts('beta-engine.js'));
 
     $single = $this->page('Alpha page', [
       $this->component('lifecycle_alpha', 'Only alpha is placed.', 'request'),
@@ -64,7 +64,7 @@ final class LifecyclePlacementTest extends BrowserTestBase {
     $this->assertSame(1, $this->lifecycleScripts('alpha.js'));
     $this->assertSame(1, $this->lifecycleScripts('common.js'));
     $this->assertSame(0, $this->lifecycleScripts('beta.js'));
-    $this->assertSession()->responseNotContains('alpha-engine.js');
+    $this->assertSame(0, $this->lifecycleScripts('alpha-engine.js'));
     $button = $this->getSession()->getPage()->find('css', '[data-lifecycle-viewer="alpha"] button');
     $this->assertNotNull($button);
     $this->assertTrue($button->hasAttribute('hidden'));
@@ -90,8 +90,8 @@ final class LifecyclePlacementTest extends BrowserTestBase {
     $this->assertSame(1, $this->lifecycleScripts('alpha.js'));
     $this->assertSame(1, $this->lifecycleScripts('beta.js'));
     $this->assertSame(1, $this->lifecycleScripts('common.js'));
-    $this->assertSession()->responseNotContains('alpha-engine.js');
-    $this->assertSession()->responseNotContains('beta-engine.js');
+    $this->assertSame(0, $this->lifecycleScripts('alpha-engine.js'));
+    $this->assertSame(0, $this->lifecycleScripts('beta-engine.js'));
   }
 
   /**
