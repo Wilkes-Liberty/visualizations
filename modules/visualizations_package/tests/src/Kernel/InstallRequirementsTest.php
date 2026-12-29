@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\visualizations_package\Kernel;
 
 use Composer\Autoload\ClassLoader;
+use Drupal\Core\Extension\Extension;
 use Drupal\KernelTests\KernelTestBase;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -35,8 +36,7 @@ final class InstallRequirementsTest extends KernelTestBase {
     include_once $this->root . '/core/includes/install.inc';
     $extension = $this->container->get('extension.list.module')->get('visualizations_package');
     $this->withoutPackageNamespace(function () use ($extension): void {
-      $requirements = install_check_class_requirements($extension);
-      $this->assertIsArray($requirements);
+      $this->assertIsArray($this->installRequirements($extension));
     });
   }
 
@@ -60,7 +60,7 @@ final class InstallRequirementsTest extends KernelTestBase {
     $this->withoutPackageNamespace(function (): void {
       include_once $this->root . '/core/includes/install.inc';
       $extension = $this->container->get('extension.list.module')->get('visualizations_package');
-      $this->assertIsArray(install_check_class_requirements($extension));
+      $this->assertIsArray($this->installRequirements($extension));
     });
     $this->assertTrue($this->container->get('module_installer')->install([
       'visualizations_package',
@@ -69,6 +69,20 @@ final class InstallRequirementsTest extends KernelTestBase {
     $this->assertTrue($this->container->get('module_installer')->uninstall([
       'visualizations_package',
     ]));
+  }
+
+  /**
+   * Checks install requirements the way the running core version does.
+   *
+   * Core checks requirement classes from 11.2. Earlier versions call the
+   * procedural hook from the .install file.
+   */
+  private function installRequirements(Extension $extension): array {
+    if (function_exists('install_check_class_requirements')) {
+      return install_check_class_requirements($extension);
+    }
+    require_once $this->root . '/' . $extension->getPath() . '/visualizations_package.install';
+    return visualizations_package_requirements('install');
   }
 
   /**

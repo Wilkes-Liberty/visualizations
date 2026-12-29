@@ -25,9 +25,8 @@ final class PackageRequirements {
    */
   public static function evaluate(array $modules, string $root): array {
     $requirements = [];
-    $error = method_exists(RequirementSeverity::class, 'getMaxSeverity')
-      ? RequirementSeverity::Error
-      : RequirementSeverity::Error->value;
+    // Before Drupal 11.2 the enum does not exist. Its value for an error is 2.
+    $error = enum_exists(RequirementSeverity::class) ? RequirementSeverity::Error : 2;
     // The dependency may be discovered but not yet enabled during installation.
     if (!isset($modules['upload_guard']) || !is_file($root . '/' . $modules['upload_guard']->getPath() . '/src/PackageInspector.php')) {
       $requirements['visualizations_package_guard'] = [

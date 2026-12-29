@@ -1,6 +1,8 @@
 # Visualizations changes
 
-## Unreleased
+## 1.0.0-beta2
+
+Released 2026-12-29.
 
 Repeated and mixed placements share one download of each provider library.
 Closing or removing a placement releases its listeners, observers and
@@ -19,7 +21,13 @@ create these drafts. Grant **Review visualization attribute tables** to
 reviewers. Shapefile ZIP scanning remains a separate package-import
 workflow; this change reads an already-scanned DBF file.
 
-## 1.0.0-rc1 (candidate)
+Visualizations Package can be enabled again: its install check no longer
+fails on a missing class. The Help pages for the package and providers
+submodules load.
+
+To uninstall the module, first delete the Visualization Media, its Media
+types and fields, and the attribute tables. Drupal lists what is still in
+use.
 
 Add a Withdrawn filter to the placement and Media reports so reviewers can
 list pages that still use an item after its approval was withdrawn,
@@ -27,9 +35,6 @@ including ArcGIS catalog items when that module is enabled. The filter
 reuses the current access, translation and revision checks, links each
 row to its host page and does not change any content. Coverage limits are
 stated in the report help and empty states.
-
-Rebuild Drupal caches after updating. The update requires no new
-permissions or configuration.
 
 ## 1.0.0-beta1
 
