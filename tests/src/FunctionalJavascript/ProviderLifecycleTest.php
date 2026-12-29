@@ -158,7 +158,8 @@ final class ProviderLifecycleTest extends WebDriverTestBase {
     // Send a real Enter key, which a synthetic key event does not reproduce.
     $driver->getWebDriverSession()
       ->element('css selector', '[data-lifecycle-viewer="alpha"] button')
-      ->postValue(['text' => "\u{E007}"]);
+      // W3C drivers read "text". Older drivers read "value".
+      ->postValue(['text' => "\u{E007}", 'value' => ["\u{E007}"]]);
     $assert->waitForText('The view is unavailable. Please use the text alternative.');
     $this->assertJsCondition(
       'document.activeElement === document.querySelector("[data-lifecycle-viewer=alpha] button")',
