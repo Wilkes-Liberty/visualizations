@@ -3,6 +3,8 @@
 /**
  * @file
  * Connects approved public items to the visualization library.
+ *
+ * Registers module help for the public catalog.
  */
 
 use Drupal\Core\Hook\Attribute\LegacyHook;

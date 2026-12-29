@@ -3,6 +3,8 @@
 /**
  * @file
  * Binds each private package to its screened bytes and owning Media item.
+ *
+ * Registers module help for the import workflow.
  */
 
 use Drupal\Core\Form\FormStateInterface;

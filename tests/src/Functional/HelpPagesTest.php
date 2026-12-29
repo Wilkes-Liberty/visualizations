@@ -64,11 +64,16 @@ final class HelpPagesTest extends BrowserTestBase {
       'workflows',
     ]);
     $this->drupalPlaceBlock('system_main_block');
-    $this->drupalLogin($this->drupalCreateUser(['access help pages']));
+    $this->drupalLogin($this->drupalCreateUser([
+      'access help pages',
+      'import visualization packages',
+    ]));
     $this->drupalGet('admin/help/visualizations_package');
     $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->pageTextContains('unpublished Media revision');
     $this->assertSession()->linkExists('Visualizations');
+    $this->drupalGet('admin/content/visualizations/import');
+    $this->assertSession()->statusCodeEquals(200);
   }
 
 }

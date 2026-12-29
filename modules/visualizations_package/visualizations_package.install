@@ -49,6 +49,8 @@ function visualizations_package_requirements(string $phase): array {
   if (interface_exists(InstallRequirementsInterface::class)) {
     return [];
   }
+  // Drupal 10.3 includes this file before the module namespace is registered.
+  require_once __DIR__ . '/src/PackageRequirements.php';
   return PackageRequirements::evaluate(
     \Drupal::service('extension.list.module')->getList(),
     \Drupal::root(),
