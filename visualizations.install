@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Installs attribute table bounds and removes module-owned visualization data.
+ * Installs attribute table bounds for existing sites.
  */
 
 /**
@@ -19,44 +19,4 @@ function visualizations_update_10001(): void {
     ->set('max_field_length', 254)
     ->set('max_file_bytes', 1048576)
     ->save(TRUE);
-}
-
-/**
- * Implements hook_uninstall().
- */
-function visualizations_uninstall(): void {
-  $entity_type_manager = \Drupal::entityTypeManager();
-  if ($entity_type_manager->hasDefinition('visualization_attribute_table')) {
-    $table_storage = $entity_type_manager->getStorage('visualization_attribute_table');
-    $table_ids = $table_storage->getQuery()
-      ->accessCheck(FALSE)
-      ->execute();
-    if ($table_ids) {
-      $table_storage->delete($table_storage->loadMultiple($table_ids));
-    }
-  }
-  if ($entity_type_manager->hasDefinition('media') && $entity_type_manager->hasDefinition('media_type')) {
-    $media_storage = $entity_type_manager->getStorage('media');
-    $type_storage = $entity_type_manager->getStorage('media_type');
-    foreach ($type_storage->loadMultiple() as $type) {
-      if ($type->getSource()->getPluginId() !== 'visualization') {
-        continue;
-      }
-      $ids = $media_storage->getQuery()
-        ->accessCheck(FALSE)
-        ->condition('bundle', $type->id())
-        ->execute();
-      if ($ids) {
-        $media_storage->delete($media_storage->loadMultiple($ids));
-      }
-      $type->delete();
-    }
-  }
-  if (!$entity_type_manager->hasDefinition('field_storage_config')) {
-    return;
-  }
-  $storage = $entity_type_manager->getStorage('field_storage_config');
-  foreach ($storage->loadByProperties(['type' => 'visualization']) as $field_storage) {
-    $field_storage->delete();
-  }
 }

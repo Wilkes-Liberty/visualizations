@@ -95,6 +95,7 @@
     const label = button.textContent;
     let map;
     let session;
+    let resize;
     function releaseMap(instance) {
       if (!instance) {
         return;
@@ -109,7 +110,26 @@
       gl?.getExtension?.('WEBGL_lose_context')?.loseContext();
       instance.remove();
     }
+    // Leaflet and MapLibre keep drawing while the stage size changes. Drop the
+    // observer before removing the map so a detached placement cannot resize.
+    function watch(container, instance) {
+      const Observer = window.ResizeObserver;
+      if (typeof Observer !== 'function') {
+        return;
+      }
+      resize = new Observer(() => {
+        if (typeof instance.invalidateSize === 'function') {
+          instance.invalidateSize();
+        }
+        else if (typeof instance.resize === 'function') {
+          instance.resize();
+        }
+      });
+      resize.observe(container);
+    }
     function close() {
+      resize?.disconnect();
+      resize = null;
       session = null;
       if (map) {
         releaseMap(map);
@@ -131,10 +151,18 @@
       session = current;
       const fail = () => {
         if (session === current) {
+          // Closing the stage can drop focus into the document. Put it back
+          // on this control when the visitor was already in the placement.
+          const restore =
+            document.activeElement === button ||
+            element.contains(document.activeElement);
           close();
           status.textContent = Drupal.t(
             'The view is unavailable. Please use the text alternative.',
           );
+          if (restore) {
+            button.focus();
+          }
         }
       };
       status.textContent = '';
@@ -191,6 +219,7 @@
           window.L.tileLayer(tiles, { maxZoom: 18 })
             .on('tileerror', fail)
             .addTo(map);
+          watch(canvas, map);
         } else {
           const api = window.maplibregl;
           map = new api.Map({
@@ -210,6 +239,7 @@
           });
           map.on('error', fail);
           map.addControl(new api.NavigationControl());
+          watch(canvas, map);
         }
         if (session === current) {
           status.textContent = '';

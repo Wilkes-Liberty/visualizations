@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * @file
+ * Registers two local example providers that never call a remote SDK.
+ */
+
+/**
+ * Implements hook_visualizations_info().
+ */
+function visualizations_lifecycle_test_visualizations_info(): array {
+  return [
+    'lifecycle_alpha' => [
+      'items' => [
+        'sample' => [
+          'label' => t('Alpha sample'),
+          'configuration' => ['item' => 'sample'],
+        ],
+      ],
+      'tags' => ['visualizations_lifecycle_test'],
+    ],
+    'lifecycle_beta' => [
+      'items' => [
+        'sample' => [
+          'label' => t('Beta sample'),
+          'configuration' => ['item' => 'sample'],
+        ],
+      ],
+      'tags' => ['visualizations_lifecycle_test'],
+    ],
+  ];
+}

@@ -1,0 +1,8 @@
+name: Visualization lifecycle test providers
+description: 'Two local example providers for attach, detach and mixed placements.'
+type: module
+package: Testing
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - visualizations:visualizations
+  - drupal:block

@@ -19,6 +19,39 @@ use Drupal\visualizations\AttributeTableViewBuilder;
 
 /**
  * Stores selected shapefile attributes as an accessible HTML table draft.
+ *
+ * Drupal 10 reads only the annotation. Keep it the same as the attribute.
+ *
+ * @ContentEntityType(
+ *   id = "visualization_attribute_table",
+ *   label = @Translation("Visualization attribute table"),
+ *   label_collection = @Translation("Visualization attribute tables"),
+ *   label_singular = @Translation("visualization attribute table"),
+ *   label_plural = @Translation("visualization attribute tables"),
+ *   label_count = @PluralTranslation(
+ *     singular = "@count visualization attribute table",
+ *     plural = "@count visualization attribute tables",
+ *   ),
+ *   handlers = {
+ *     "access" = "Drupal\visualizations\AttributeTableAccessControlHandler",
+ *     "view_builder" = "Drupal\visualizations\AttributeTableViewBuilder",
+ *     "list_builder" = "Drupal\visualizations\AttributeTableListBuilder",
+ *   },
+ *   admin_permission = "review visualization attribute tables",
+ *   base_table = "visualization_attribute_table",
+ *   entity_keys = {
+ *     "id" = "id",
+ *     "uuid" = "uuid",
+ *     "label" = "caption",
+ *     "uid" = "uid",
+ *     "owner" = "uid",
+ *     "published" = "status",
+ *   },
+ *   links = {
+ *     "canonical" = "/admin/content/visualizations/attribute-tables/{visualization_attribute_table}",
+ *     "collection" = "/admin/content/visualizations/attribute-tables",
+ *   },
+ * )
  */
 #[ContentEntityType(
   id: 'visualization_attribute_table',

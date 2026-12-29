@@ -92,6 +92,24 @@ test('French UI labels appear on a translated host', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('mixed maps wait for consent and request each SDK once', async ({ page }) => {
+  const requested = [];
+  page.on('request', (request) => requested.push(request.url()));
+  await page.goto(routes.mixed);
+  await expect(page.getByText('Raster districts.')).toBeVisible();
+  await expect(page.getByText('Vector districts.')).toBeVisible();
+  expect(requested.filter((url) => url.includes('leaflet.js'))).toHaveLength(0);
+  expect(requested.filter((url) => url.includes('maplibre-gl.js'))).toHaveLength(0);
+  await page.getByRole('button', { name: 'Open interactive map' }).first().click();
+  await expect(page.locator('.public-visualization__canvas, .leaflet-container').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Open interactive map' }).click();
+  await expect(page.locator('.public-visualization__canvas').nth(1)).toBeVisible();
+  expect(requested.filter((url) => url.includes('leaflet.js'))).toHaveLength(1);
+  expect(requested.filter((url) => url.includes('maplibre-gl.js'))).toHaveLength(1);
+  await page.getByRole('button', { name: 'Close interactive view' }).first().click();
+  await expect(page.getByText('Raster districts.')).toBeVisible();
+});
+
 test('MapLibre releases the WebGL context when closed', async ({ page }) => {
   await page.goto(routes.maplibre);
   await page.getByRole('button', { name: 'Open interactive map' }).click();

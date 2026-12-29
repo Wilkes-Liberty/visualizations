@@ -1,0 +1,19 @@
+common:
+  js:
+    js/common.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/drupalSettings
+
+alpha:
+  js:
+    js/alpha.js: {}
+  dependencies:
+    - visualizations_lifecycle_test/common
+
+beta:
+  js:
+    js/beta.js: {}
+  dependencies:
+    - visualizations_lifecycle_test/common

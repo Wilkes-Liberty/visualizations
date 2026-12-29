@@ -23,6 +23,7 @@ Keep credentials, user data and private site details out of reports.
    vendor/bin/phpcs --standard=Drupal,DrupalPractice --extensions=php,module,inc,install,test,profile,theme,yml "$module"
    vendor/bin/phpunit -c web/core/phpunit.xml.dist "$module/tests/src"
    node --test "$module/modules/visualizations_providers/tests/js/viewer.test.mjs"
+   node --test "$module/tests/modules/visualizations_lifecycle_test/tests/js/lifecycle.test.mjs"
    ```
 
    For a full qualification lab, including optional integrations when

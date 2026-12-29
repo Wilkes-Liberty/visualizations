@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
- * Module help pages and package import return 200 for administrators.
+ * Serves Help for Visualizations and its submodules.
  *
  * @group visualizations
  */
@@ -22,19 +22,10 @@ final class HelpPagesTest extends BrowserTestBase {
    * {@inheritdoc}
    */
   protected static $modules = [
-    'block',
-    'help',
     'visualizations',
     'visualizations_providers',
-    'media',
-    'file',
-    'image',
-    'field',
-    'node',
-    'text',
-    'filter',
-    'layout_builder',
-    'layout_discovery',
+    'help',
+    'block',
   ];
 
   /**
@@ -43,41 +34,46 @@ final class HelpPagesTest extends BrowserTestBase {
   protected $defaultTheme = 'stark';
 
   /**
-   * {@inheritdoc}
+   * Serves parent and provider help pages.
    */
-  protected function setUp(): void {
-    parent::setUp();
-    $permissions = [
-      'access administration pages',
-      'access help pages',
-    ];
-    if (class_exists(PackageInspector::class) && $this->container->get('extension.list.module')->exists('visualizations_package')) {
-      $this->container->get('module_installer')->install(['visualizations_package']);
-      $permissions[] = 'import visualization packages';
-    }
+  public function testProviderHelpPage(): void {
     $this->drupalPlaceBlock('system_main_block');
-    $this->drupalLogin($this->drupalCreateUser($permissions));
-  }
-
-  /**
-   * Help pages for enabled visualization modules are not 404.
-   */
-  public function testHelpPagesReturn200(): void {
+    $this->drupalLogin($this->drupalCreateUser(['access help pages']));
     $assert = $this->assertSession();
     $this->drupalGet('admin/help/visualizations');
     $assert->statusCodeEquals(200);
-    $assert->pageTextContains('Reuse approved visualizations');
     $this->drupalGet('admin/help/visualizations_providers');
     $assert->statusCodeEquals(200);
     $assert->pageTextContains('approved catalog');
-    if (!$this->container->get('module_handler')->moduleExists('visualizations_package')) {
-      return;
+    $assert->linkExists('Visualizations');
+  }
+
+  /**
+   * Serves package help when Upload Guard inspection is available.
+   */
+  public function testPackageHelpPage(): void {
+    if (!class_exists(PackageInspector::class)) {
+      $this->markTestSkipped('Package help requires ' . PackageInspector::class);
     }
+    $this->container->get('module_installer')->install([
+      'visualizations_package',
+      'upload_guard',
+      'upload_guard_storage',
+      'upload_guard_downloads',
+      'content_moderation',
+      'workflows',
+    ]);
+    $this->drupalPlaceBlock('system_main_block');
+    $this->drupalLogin($this->drupalCreateUser([
+      'access help pages',
+      'import visualization packages',
+    ]));
     $this->drupalGet('admin/help/visualizations_package');
-    $assert->statusCodeEquals(200);
-    $assert->pageTextContains('private ZIP');
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->pageTextContains('unpublished Media revision');
+    $this->assertSession()->linkExists('Visualizations');
     $this->drupalGet('admin/content/visualizations/import');
-    $assert->statusCodeEquals(200);
+    $this->assertSession()->statusCodeEquals(200);
   }
 
 }

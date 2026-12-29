@@ -29,6 +29,11 @@ parameters:
     -
       identifier: attribute.notFound
       message: '#PHPUnit.*RunTestsInSeparateProcesses#'
+      path: tests/src/FunctionalJavascript/*.php
+      reportUnmatched: false
+    -
+      identifier: attribute.notFound
+      message: '#PHPUnit.*RunTestsInSeparateProcesses#'
       path: modules/visualizations_package/tests/src/Functional/*.php
       reportUnmatched: false
     # Drupal 10.3 has no LegacyRequirementsHook; PHPUnit 9 ignores the attribute.

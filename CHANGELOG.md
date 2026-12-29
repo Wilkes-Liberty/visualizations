@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+Repeated and mixed placements share one download of each provider library.
+Closing or removing a placement releases its listeners, observers and
+animation. A failed library leaves the text alternative, announces the
+problem and returns keyboard focus to the same control for retry. Two
+local example providers live under tests/modules/visualizations_lifecycle_test
+so the attach and detach steps can be reproduced without an external SDK.
+Rebuild Drupal caches after updating.
+
 Authors can draft an accessible HTML table from selected dBASE fields of a
 scanned shapefile. The table is always saved unpublished for review.
 

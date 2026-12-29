@@ -30,7 +30,10 @@ final class Library extends ControllerBase {
    */
   public function build(): array {
     $build['#cache']['max-age'] = 0;
-    $build['intro'] = ['#plain_text' => $this->t('Choose an approved item when editing a Visualization field or creating media. Use Placements to find blocks in individual page layouts.')];
+    $build['intro'] = ['#plain_text' => $this->t('Choose an approved item when editing a @field field or creating media. Use @placements to find blocks in individual page layouts.', [
+      '@field' => $this->t('Visualization'),
+      '@placements' => $this->t('Placements'),
+    ])];
     $providers = $this->catalog->providers();
     if (!$providers) {
       $build['help'] = ['#markup' => $this->t('<p>No providers are available. Enable a compatible module such as ArcGIS, then approve items in its settings.</p>')];

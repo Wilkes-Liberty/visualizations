@@ -57,7 +57,9 @@ final class Filters extends FormBase {
     $form['withdrawn'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Withdrawn'),
-      '#description' => $this->t('List pages that still use an item after its approval was withdrawn, including ArcGIS catalog items when that module is enabled. Approved items are omitted. This does not change any content.'),
+      '#description' => $this->t('List pages that still use an item after its approval was withdrawn, including ArcGIS catalog items when that module is enabled. @approved items are omitted. This does not change any content.', [
+        '@approved' => $this->t('Approved'),
+      ]),
       '#default_value' => $query->get('withdrawn') === '1',
     ];
     $form['actions'] = ['#type' => 'actions'];

@@ -67,7 +67,9 @@ final class Settings extends ConfigFormBase {
       '#title' => $this->t('Machine name'),
       '#required' => TRUE,
       '#maxlength' => 64,
-      '#description' => $this->t('Start with a lowercase letter. Use lowercase letters, numbers and underscores. Placements keep this identifier.'),
+      '#description' => $this->t('Start with a lowercase letter. Use lowercase letters, numbers and underscores. @placements keep this identifier.', [
+        '@placements' => $this->t('Placements'),
+      ]),
       '#default_value' => $current ? $id : '',
       '#disabled' => (bool) $current,
     ];
