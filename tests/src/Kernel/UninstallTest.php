@@ -6,6 +6,7 @@ namespace Drupal\Tests\visualizations\Kernel;
 
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\Tests\media\Kernel\MediaKernelTestBase;
+use Drupal\visualizations\Entity\AttributeTable;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -36,6 +37,7 @@ final class UninstallTest extends MediaKernelTestBase {
   protected function setUp(): void {
     parent::setUp();
     $this->installSchema('user', ['users_data']);
+    $this->installEntitySchema('visualization_attribute_table');
   }
 
   /**
@@ -46,6 +48,17 @@ final class UninstallTest extends MediaKernelTestBase {
     $field = $type->getSource()->getConfiguration()['source_field'];
     $this->assertSame('field_media_visualization', $field);
     $this->assertNotNull(FieldStorageConfig::loadByName('media', $field));
+    AttributeTable::create([
+      'caption' => 'Parks',
+      'summary' => 'One row per park.',
+      'columns' => '[]',
+      'rows' => '[]',
+    ])->save();
+    $this->assertTrue(
+      $this->container->get('entity_type.manager')
+        ->getStorage('visualization_attribute_table')
+        ->hasData(),
+    );
     $this->assertTrue($this->container->get('module_installer')->uninstall([
       'visualizations',
     ]));

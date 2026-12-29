@@ -4,6 +4,8 @@ Catégorie
 Cerda
 Chargement
 clamav
+dBASE
+dbase
 disponible
 exfiltration
 externe

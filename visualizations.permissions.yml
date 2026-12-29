@@ -1,3 +1,13 @@
 access visualization reports:
   title: 'View the visualization library and placements'
   description: 'List approved items and find visualization blocks on content you can view.'
+
+draft visualization attribute tables:
+  title: 'Draft accessible tables from shapefile attributes'
+  description: 'Select scanned dBASE fields and save an unpublished table for review. Tables are never published automatically.'
+  restrict access: true
+
+review visualization attribute tables:
+  title: 'Review visualization attribute tables'
+  description: 'View unpublished attribute tables and manage their publication. Creating a table still cannot publish it automatically.'
+  restrict access: true

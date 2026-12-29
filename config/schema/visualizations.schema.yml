@@ -1,3 +1,20 @@
+visualizations.attribute_table.settings:
+  type: config_object
+  label: 'Attribute table draft limits'
+  mapping:
+    max_rows:
+      type: integer
+      label: 'Maximum attribute rows in a draft table'
+    max_columns:
+      type: integer
+      label: 'Maximum attribute fields'
+    max_field_length:
+      type: integer
+      label: 'Maximum dBASE field length'
+    max_file_bytes:
+      type: integer
+      label: 'Maximum scanned DBF file size'
+
 media.source.visualization:
   type: media.source.field_aware
   label: 'Visualization source settings'

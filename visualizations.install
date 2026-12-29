@@ -2,14 +2,39 @@
 
 /**
  * @file
- * Removes module-owned visualization fields and Media types.
+ * Installs attribute table bounds and removes module-owned visualization data.
  */
+
+/**
+ * Adds default bounds for unpublished shapefile attribute tables.
+ */
+function visualizations_update_10001(): void {
+  $config = \Drupal::configFactory()->getEditable('visualizations.attribute_table.settings');
+  if ($config->get('max_rows') !== NULL) {
+    return;
+  }
+  $config
+    ->set('max_rows', 500)
+    ->set('max_columns', 32)
+    ->set('max_field_length', 254)
+    ->set('max_file_bytes', 1048576)
+    ->save(TRUE);
+}
 
 /**
  * Implements hook_uninstall().
  */
 function visualizations_uninstall(): void {
   $entity_type_manager = \Drupal::entityTypeManager();
+  if ($entity_type_manager->hasDefinition('visualization_attribute_table')) {
+    $table_storage = $entity_type_manager->getStorage('visualization_attribute_table');
+    $table_ids = $table_storage->getQuery()
+      ->accessCheck(FALSE)
+      ->execute();
+    if ($table_ids) {
+      $table_storage->delete($table_storage->loadMultiple($table_ids));
+    }
+  }
   if ($entity_type_manager->hasDefinition('media') && $entity_type_manager->hasDefinition('media_type')) {
     $media_storage = $entity_type_manager->getStorage('media');
     $type_storage = $entity_type_manager->getStorage('media_type');

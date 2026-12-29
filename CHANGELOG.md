@@ -1,5 +1,16 @@
 # Visualizations changes
 
+## Unreleased
+
+Authors can draft an accessible HTML table from selected dBASE fields of a
+scanned shapefile. The table is always saved unpublished for review.
+
+After updating, run database updates, rebuild caches and grant
+**Draft accessible tables from shapefile attributes** to authors who should
+create these drafts. Grant **Review visualization attribute tables** to
+reviewers. Shapefile ZIP scanning remains a separate package-import
+workflow; this change reads an already-scanned DBF file.
+
 ## 1.0.0-rc1 (candidate)
 
 Add a Withdrawn filter to the placement and Media reports so reviewers can
