@@ -10,6 +10,14 @@ services:
     arguments: ['@entity_type.manager']
   visualizations.scanned_dbf_access:
     class: Drupal\visualizations\Access\ScannedDbfAccess
+  visualizations.uninstall_validator:
+    class: Drupal\visualizations\UninstallValidator
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@entity_field.deleted_fields_repository'
+    tags:
+      - { name: module_install.uninstall_validator, priority: 200 }
   Drupal\visualizations\Hook\HelpHooks:
     autowire: true
   Drupal\visualizations\Hook\AttributeTableHooks:

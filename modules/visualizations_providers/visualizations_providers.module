@@ -6,8 +6,18 @@
  */
 
 use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\visualizations_providers\Hook\HelpHooks;
 use Drupal\visualizations_providers\Hook\ThemeHooks;
 use Drupal\visualizations_providers\Hook\VisualizationsInfoHooks;
+
+/**
+ * Implements hook_help().
+ */
+#[LegacyHook]
+function visualizations_providers_help($route_name, RouteMatchInterface $route_match): ?string {
+  return \Drupal::classResolver(HelpHooks::class)->help($route_name, $route_match);
+}
 
 /**
  * Implements hook_visualizations_info().
