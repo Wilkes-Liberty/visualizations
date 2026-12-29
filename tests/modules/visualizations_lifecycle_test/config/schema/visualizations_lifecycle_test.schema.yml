@@ -1,0 +1,27 @@
+block.settings.lifecycle_alpha:
+  type: block_settings
+  label: 'Lifecycle alpha visualization'
+  mapping:
+    item:
+      type: string
+      label: 'Catalog item'
+    alternative:
+      type: text
+      label: 'Text alternative'
+    loading:
+      type: string
+      label: 'Loading preference'
+
+block.settings.lifecycle_beta:
+  type: block_settings
+  label: 'Lifecycle beta visualization'
+  mapping:
+    item:
+      type: string
+      label: 'Catalog item'
+    alternative:
+      type: text
+      label: 'Text alternative'
+    loading:
+      type: string
+      label: 'Loading preference'

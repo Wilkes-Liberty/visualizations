@@ -103,18 +103,55 @@ report denied access or loading failures inside cross-origin frames.
 Check published reports as an anonymous visitor and keep the text
 alternative useful when frames, scripts or cookies are blocked.
 
+## Attach and detach
+
+Provider JavaScript must use `Drupal.behaviors` with `once()` so two
+copies of the same map, or a map beside a different visualization, share
+one library download and one handler per placement. On `detach` with
+trigger `unload` (Layout Builder AJAX replace or remove), call
+`once.remove()`, drop listeners and observers, cancel animation frames
+and lose any WebGL context. A later attach of the same provider must
+respond once per action. Visitors who never open the view download the
+behavior script only, not the map engine. Pages with no placements request
+neither.
+
+The test module `visualizations_lifecycle_test` ships two small local
+providers (Alpha and Beta) so this can be reproduced without Leaflet,
+MapLibre or an external report. Enable it on a development site and open:
+
+- a page with no visualization blocks
+- a single Alpha placement
+- two Alpha placements, including one with immediate loading
+- Alpha beside Beta
+- `/visualizations-lifecycle-test/ajax` to replace Alpha, remove Beta
+  and reattach Beta
+
+`tests/src/Functional/LifecyclePlacementTest.php` checks the four page
+shapes and that each library appears once. FunctionalJavascript coverage
+in `tests/src/FunctionalJavascript/ProviderLifecycleTest.php` clicks
+consent, asserts one engine request, verifies observer and animation
+cleanup after AJAX, and retries a missing engine from the keyboard
+without moving focus off the control. From this module’s directory,
+`node --test tests/js/viewer.test.mjs` and
+`node --test ../../tests/modules/visualizations_lifecycle_test/tests/js/lifecycle.test.mjs`
+run the same checks against local doubles.
+
 ## Verification
 
-Run the Drupal PHPUnit tests in `tests/src/Kernel`. From this module’s
+Run the Drupal PHPUnit tests in `tests/src/Kernel` and
+`tests/src/FunctionalJavascript`. From this module’s
 directory, run `node --test tests/js/viewer.test.mjs`.
 The JavaScript tests use local doubles for the browser and SDKs.
 They make no provider calls. `tests/harness/run-playwright.sh` runs the
 same placements in headless Chromium at 320px, with keyboard only, reduced
 motion, JavaScript disabled, a failed SDK, a second language and MapLibre
-WebGL cleanup. For each enabled provider, also verify an authorized real
-item in a test site, inspect network requests before and after activation
-and confirm both opening and closing with the keyboard. Withdraw the item
-and verify existing placements again after caching.
+WebGL cleanup. `tests/harness/record-lifecycle.sh` records cold and warm
+requests, transferred bytes, long tasks, layout shifts and retained heap
+for those pages after repeated open and close. For each enabled provider,
+also verify an authorized real item in a test site, inspect network
+requests before and after activation and confirm both opening and closing
+with the keyboard. Withdraw the item and verify existing placements again
+after caching.
 
 ## Approved metadata and individual review
 
