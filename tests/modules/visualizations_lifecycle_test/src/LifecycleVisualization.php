@@ -131,8 +131,8 @@ abstract class LifecycleVisualization extends BlockBase implements ContainerFact
     $loading = $this->configuration['loading'] === 'immediate' ? 'immediate' : 'request';
     $failed = (array) $this->state->get('visualizations_lifecycle_test.fail', []);
     $engine = in_array($kind, $failed, TRUE)
-      ? '/visualizations-lifecycle-test/missing.js'
-      : '/' . $this->modulePath . '/js/' . $kind . '-engine.js';
+      ? base_path() . 'visualizations-lifecycle-test/missing.js'
+      : base_path() . $this->modulePath . '/js/' . $kind . '-engine.js';
     $open = $this->t('Open @kind view', ['@kind' => ucfirst($kind)]);
     return [
       '#attached' => [

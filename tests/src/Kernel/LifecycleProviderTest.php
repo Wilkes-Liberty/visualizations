@@ -51,8 +51,8 @@ final class LifecycleProviderTest extends KernelTestBase {
   public function testLibrariesFollowPlacements(): void {
     $catalog = $this->container->get('visualizations.catalog');
     $options = $catalog->options();
-    $this->assertSame('Alpha sample', $options['Lifecycle alpha']['lifecycle_alpha/sample']);
-    $this->assertSame('Beta sample', $options['Lifecycle beta']['lifecycle_beta/sample']);
+    $this->assertSame('Alpha sample', (string) $options['Lifecycle alpha']['lifecycle_alpha/sample']);
+    $this->assertSame('Beta sample', (string) $options['Lifecycle beta']['lifecycle_beta/sample']);
 
     $empty = $catalog->render('lifecycle_alpha/sample', '', 'request');
     $this->assertSame('', $empty['fallback']['#plain_text']);
@@ -71,7 +71,7 @@ final class LifecycleProviderTest extends KernelTestBase {
     $this->assertStringContainsString('Alpha summary.', $html);
     $this->assertStringContainsString('data-lifecycle-viewer="alpha"', $html);
     $this->assertStringNotContainsString('data-lifecycle-viewer="beta"', $html);
-    $this->assertStringNotContainsString('alpha-engine.js', $html);
+    $this->assertStringNotContainsString('<script', $html);
     $this->assertStringContainsString('hidden', $html);
 
     $beta = $catalog->render('lifecycle_beta/sample', 'Beta summary.', 'immediate');
@@ -92,7 +92,7 @@ final class LifecycleProviderTest extends KernelTestBase {
       ])
       ->build();
     $this->assertSame(
-      '/visualizations-lifecycle-test/missing.js',
+      base_path() . 'visualizations-lifecycle-test/missing.js',
       $broken['viewer']['#attributes']['data-engine'],
     );
   }

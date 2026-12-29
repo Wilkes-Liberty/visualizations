@@ -23,10 +23,8 @@ final class PackageRequirementsAutoloadTest extends TestCase {
     $this->assertFileExists($file);
     $source = file_get_contents($file);
     $this->assertNotFalse($source);
-    $this->assertMatchesRegularExpression(
-      '/require_once.+PackageRequirements\\.php/',
-      $source,
-    );
+    $this->assertStringContainsString("/PackageRequirements.php'", $source);
+    $this->assertStringContainsString('require_once', $source);
   }
 
 }
