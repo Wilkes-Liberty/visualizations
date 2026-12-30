@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * @file
+ * Provides account-specific denials for publication and placement tests.
+ */
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\file\FileInterface;
+
+/**
+ * Implements hook_entity_field_access().
+ */
+function visualizations_app_access_test_entity_field_access($operation, FieldDefinitionInterface $definition, AccountInterface $account, ?FieldItemListInterface $items = NULL) {
+  $role = 'deny_' . $definition->getName();
+  return AccessResult::forbiddenIf($operation === 'view' && in_array($role, $account->getRoles(), TRUE))
+    ->addCacheContexts(['user.roles:' . $role]);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for files.
+ */
+function visualizations_app_access_test_file_access(FileInterface $file, $operation, AccountInterface $account) {
+  return AccessResult::forbiddenIf($operation === 'view' && in_array('deny_package', $account->getRoles(), TRUE))
+    ->addCacheContexts(['user.roles:deny_package']);
+}

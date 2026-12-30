@@ -1,0 +1,15 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - visualizations_app
+id: visualizations_app
+label: 'Interactive application'
+description: 'Upload a ZIP, review the application and reuse it on multiple pages.'
+source: file
+queue_thumbnail_downloads: false
+new_revision: true
+source_configuration:
+  source_field: field_app_zip
+field_map: {}

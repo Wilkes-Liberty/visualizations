@@ -1,0 +1,10 @@
+name: Interactive applications
+type: module
+description: 'Review a static application ZIP, preview it on a separate origin and reuse it as Media.'
+package: Media
+core_version_requirement: ^10.3 || ^11
+configure: visualizations_app.settings
+dependencies:
+  - visualizations:visualizations
+  - drupal:media
+  - upload_guard:upload_guard

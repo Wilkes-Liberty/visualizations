@@ -1,0 +1,26 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_app_zip
+    - media.type.visualizations_app
+  module:
+    - file
+id: media.visualizations_app.field_app_zip
+field_name: field_app_zip
+entity_type: media
+bundle: visualizations_app
+label: 'Application package'
+description: 'Upload a ZIP containing the application and its local assets.'
+required: true
+translatable: false
+default_value: {}
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {}
+  file_directory: interactive-applications
+  file_extensions: zip
+  max_filesize: '64 MB'
+  description_field: false
+field_type: file

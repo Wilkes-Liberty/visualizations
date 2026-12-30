@@ -1,0 +1,41 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.media.media_library
+    - field.field.media.visualizations_app.field_app_digest
+    - field.field.media.visualizations_app.field_app_entry
+    - field.field.media.visualizations_app.field_app_mount
+    - field.field.media.visualizations_app.field_app_script
+    - field.field.media.visualizations_app.field_app_summary
+    - field.field.media.visualizations_app.field_app_zip
+    - image.style.media_library
+    - media.type.visualizations_app
+  module:
+    - image
+id: media.visualizations_app.media_library
+targetEntityType: media
+bundle: visualizations_app
+mode: media_library
+content:
+  thumbnail:
+    type: image
+    label: hidden
+    settings:
+      image_style: media_library
+      image_link: ''
+      image_loading:
+        attribute: lazy
+    third_party_settings: {}
+    weight: 0
+    region: content
+hidden:
+  field_app_zip: true
+  created: true
+  name: true
+  uid: true
+  field_app_summary: true
+  field_app_digest: true
+  field_app_entry: true
+  field_app_mount: true
+  field_app_script: true

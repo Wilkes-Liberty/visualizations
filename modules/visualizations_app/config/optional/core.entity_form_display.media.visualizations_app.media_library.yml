@@ -1,0 +1,56 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_form_mode.media.media_library
+    - field.field.media.visualizations_app.field_app_digest
+    - field.field.media.visualizations_app.field_app_entry
+    - field.field.media.visualizations_app.field_app_mount
+    - field.field.media.visualizations_app.field_app_script
+    - field.field.media.visualizations_app.field_app_summary
+    - field.field.media.visualizations_app.field_app_zip
+    - media.type.visualizations_app
+  module:
+    - visualizations_app
+id: media.visualizations_app.media_library
+targetEntityType: media
+bundle: visualizations_app
+mode: media_library
+content:
+  name:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {}
+  field_app_zip:
+    type: visualizations_app
+    weight: 1
+    region: content
+    settings:
+      progress_indicator: throbber
+    third_party_settings: {}
+  field_app_summary:
+    type: string_textarea
+    weight: 2
+    region: content
+    settings:
+      rows: 4
+      placeholder: ''
+    third_party_settings: {}
+  status:
+    type: boolean_checkbox
+    weight: 3
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {}
+hidden:
+  created: true
+  uid: true
+  field_app_digest: true
+  field_app_entry: true
+  field_app_mount: true
+  field_app_script: true

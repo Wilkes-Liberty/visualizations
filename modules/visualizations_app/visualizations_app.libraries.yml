@@ -1,0 +1,9 @@
+viewer:
+  js:
+    js/application.js: {}
+  css:
+    component:
+      css/application.css: {}
+  dependencies:
+    - core/drupal
+    - core/once

@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - media.type.visualizations_app
+id: media.visualizations_app.status
+field_name: status
+entity_type: media
+bundle: visualizations_app
+label: Published
+description: 'Leave this unchecked to keep the application out of public placements until it is ready.'
+required: false
+translatable: true
+default_value:
+  - value: 0
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

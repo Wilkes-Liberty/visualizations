@@ -1,0 +1,10 @@
+services:
+  visualizations_app.uninstall_validator:
+    class: Drupal\visualizations_app\AppUninstallValidator
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: module_install.uninstall_validator }
+  visualizations_app.policy_change:
+    class: Drupal\visualizations_app\PolicyChange
+    tags:
+      - { name: event_subscriber }

@@ -1,0 +1,7 @@
+name: Interactive application access tests
+description: Denies file and field access by role for interactive application tests.
+type: module
+package: Testing
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - visualizations:visualizations_app

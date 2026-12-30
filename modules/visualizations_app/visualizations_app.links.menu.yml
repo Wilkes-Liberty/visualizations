@@ -1,0 +1,5 @@
+visualizations_app.settings:
+  title: 'Interactive applications'
+  description: 'Check the isolated host and choose whether visitors can open approved packages.'
+  route_name: visualizations_app.settings
+  parent: system.admin_config_media

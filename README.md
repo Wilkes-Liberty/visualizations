@@ -8,6 +8,25 @@ work without loading a viewer or contacting an external provider.
 For more options, see the guides to [charts, maps and external reports](modules/visualizations_providers/README.md)
 and [reviewing private ZIP uploads](modules/visualizations_package/README.md).
 
+## Can I reuse an application with its own navigation?
+
+For a self-contained tour or simulation, the optional
+[Interactive applications module](modules/visualizations_app/README.md)
+lets a trusted publisher review a ZIP and place it as reusable Media.
+It requires a separate application host, private storage and
+[Upload Guard](https://www.drupal.org/project/upload_guard).
+Visitor launches start disabled. [Compare the access options](modules/visualizations_app/README.md#choose-the-access-policy)
+for public packages, protected file requests and optional
+[File Gate](https://www.drupal.org/project/file_gate) role checks.
+
+| Task | Install or enable | Additional requirements |
+| --- | --- | --- |
+| Reuse a single model | [3D Models](https://www.drupal.org/project/models_3d) and its optional Media library module | Core Media Library and the viewer libraries for your format |
+| Assemble a scene from parts | [3D Models](https://www.drupal.org/project/models_3d) and its scene module | Core Media Library, private storage and [Upload Guard](https://www.drupal.org/project/upload_guard) with a scanner |
+| Show a chart, map or report | [Visualizations Providers](modules/visualizations_providers/README.md) | Approved catalog entries. Maps use [ArcGIS](https://www.drupal.org/project/arcgis). External reports need the provider's publication settings. |
+| Inspect data in a ZIP | [Visualization package import](modules/visualizations_package/README.md) | Core Content Moderation, private storage and the storage and download modules from [Upload Guard](https://www.drupal.org/project/upload_guard) |
+| Preserve an application's navigation | [Interactive applications](modules/visualizations_app/README.md) | Isolated host, private storage, PHP ZIP and [Upload Guard](https://www.drupal.org/project/upload_guard) with a scanner |
+
 ## Which editor should I use for 3D models?
 
 [3D Models](https://www.drupal.org/project/models_3d) can run independently.
@@ -210,10 +229,14 @@ Both features below are off by default. Leave them disabled on sites that
 have no approval for the corresponding integration.
 
 - Use [Audit Chain](modules/visualizations_audit_chain/README.md) to record changes to Visualization Media.
-  These records stay in Drupal.
+  These records stay in Drupal. The integration needs Drupal 11.4 or later on the 11.x line and [Audit Chain](https://www.drupal.org/project/audit_chain) 1.14.2 or later.
 - Use the [read-only tool](modules/visualizations_mcp/README.md) to list installed providers and item counts within the configured limit.
   Enable this only on approved sites with [MCP Sentinel](https://www.drupal.org/project/mcp_sentinel) governance, a
   verified identity, explicit read permissions and a site-specific tool mapping.
 
-Neither feature grants roles automatically. Review the requirements and
+The tool requires Drupal 11.4 or later on the 11.x line,
+[MCP Sentinel](https://www.drupal.org/project/mcp_sentinel) 3.10.3 or later
+and [Tool API](https://www.drupal.org/project/tool) 1.0.0-beta11 or later.
+The [Drupal MCP Connector](https://www.npmjs.com/package/drupal-mcp-connector)
+runs separately. Neither feature grants roles automatically. Review the requirements and
 privacy settings for each feature separately before enabling it.

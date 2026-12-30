@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_app_script
+    - media.type.visualizations_app
+id: media.visualizations_app.field_app_script
+field_name: field_app_script
+entity_type: media
+bundle: visualizations_app
+label: 'Startup script'
+description: 'The JavaScript file that starts the application, if needed.'
+required: false
+translatable: false
+default_value: {}
+default_value_callback: ''
+settings: {}
+field_type: string

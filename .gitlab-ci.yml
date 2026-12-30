@@ -26,6 +26,9 @@ phpunit:
         git -C "$target" checkout --quiet --detach "$revision"
         test -f "$target/$project.info.yml"
       }
+      if grep -Eq "const VERSION = '11\.(4|[5-9]|[1-9][0-9]+)\." "$CI_PROJECT_DIR/$_WEB_ROOT/core/lib/Drupal.php"; then
+        install_test_project file_gate 70035c83e5787be85949c428ef7b6f45634ddcaf
+      fi
       install_test_project upload_guard 99b71c7e14b99bbb79e71128bdf0edfac9cb4916
       install_test_project models_3d 347aed04e203a934f6cad4dcaeb62cfdb75b913d
       test -f "$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib/models_3d/modules/models_3d_library/models_3d_library.info.yml"
