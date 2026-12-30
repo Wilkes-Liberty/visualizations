@@ -27,7 +27,9 @@ function visualizations_test_entity_field_access(string $operation, FieldDefinit
  */
 function visualizations_test_visualizations_info(): array {
   $items = [];
-  if (\Drupal::state()->get('visualizations_test.approved', TRUE)) {
+  // A browser test changes the catalog between two HTTP requests. Keep this
+  // fixture separate from the state cache shared with the test process.
+  if (\Drupal::keyValue('visualizations_test')->get('approved', TRUE)) {
     $items['sample'] = ['label' => 'Mountain trails', 'configuration' => []];
   }
   return [

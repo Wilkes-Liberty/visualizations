@@ -16,3 +16,6 @@ services:
     autowire: true
   Drupal\visualizations\Hook\VisualizationsInfoHooks:
     autowire: true
+  visualizations.model_authoring:
+    class: Drupal\visualizations\ModelAuthoring
+    arguments: ['@module_handler', '@entity_type.manager', '@current_user']

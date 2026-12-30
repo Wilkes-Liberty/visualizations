@@ -1,0 +1,11 @@
+/* Keep long names and autocomplete fields inside the form at high zoom. */
+.visualizations-package-import {
+  overflow-wrap: anywhere;
+}
+
+.visualizations-package-import input,
+.visualizations-package-import textarea,
+.visualizations-package-import select {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+}

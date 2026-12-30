@@ -28,6 +28,7 @@ use Drupal\visualizations\AttributeTableDraftInterface;
 use Drupal\visualizations\DbfLimitException;
 use Drupal\visualizations\DbfReaderInterface;
 use Drupal\visualizations\MalformedDbfException;
+use Drupal\visualizations\ModelAuthoring;
 use Drupal\visualizations_package\InspectionQueue;
 use Drupal\visualizations_package\MissingComponentsException;
 use Drupal\visualizations_package\ReviewedPackage;
@@ -58,6 +59,7 @@ final class ImportForm extends FormBase {
     protected ReviewedPackage $review,
     protected DbfReaderInterface $dbfReader,
     protected AttributeTableDraftInterface $tableDrafts,
+    protected ModelAuthoring $models,
   ) {}
 
   /**
@@ -79,6 +81,7 @@ final class ImportForm extends FormBase {
       $container->get('visualizations_package.review'),
       $container->get('visualizations.dbf_reader'),
       $container->get('visualizations.attribute_table_draft'),
+      $container->get('visualizations.model_authoring'),
     );
   }
 
@@ -94,6 +97,8 @@ final class ImportForm extends FormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['#cache']['max-age'] = 0;
+    $form['#attributes']['class'][] = 'visualizations-package-import';
+    $form['#attached']['library'][] = 'visualizations_package/import';
     $preview = $form_state->get('preview');
     if (!$preview && ($job = $this->queue->status())) {
       // Bind submit and cancel to the exact request visible to the author.
@@ -143,6 +148,7 @@ final class ImportForm extends FormBase {
       $form += $this->attributeTableElements($preview);
     }
     else {
+      $form['model_choices'] = $this->models->choices();
       $form['archive'] = [
         '#type' => 'managed_file',
         '#title' => $this->t('Private ZIP package'),
@@ -186,6 +192,8 @@ final class ImportForm extends FormBase {
     $details = $job['details'];
     $pending = $job['state'] === 'pending';
     $form['status'] = [
+      '#prefix' => '<p role="status">',
+      '#suffix' => '</p>',
       '#plain_text' => match (TRUE) {
         $pending => $this->t('Your package is awaiting inspection. Return here after the next scheduled check. No draft has been created.'),
         $job['state'] === 'expired' => $this->t('This review expired. Start again with a fresh upload.'),
@@ -195,6 +203,9 @@ final class ImportForm extends FormBase {
       },
     ];
     $form['actions']['#type'] = 'actions';
+    if (!$pending) {
+      $form['model_choices'] = $this->models->choices();
+    }
     if ($pending) {
       $form['actions']['refresh'] = [
         '#type' => 'link',
