@@ -51,6 +51,34 @@ columns. Tab again to follow links or open the operations menu.
    tables** check it under **Content → Visualizations → Attribute tables**.
    Saving a table never publishes it.
 
+## Set limits for attribute table drafts
+
+Grant **Administer visualization attribute table limits** to the people who
+manage import limits. Open **Configuration → Media → Visualization attribute
+table limits** or select **Configure** for Visualizations on the Extend page.
+The form works without a provider. Managing a provider, drafting a table,
+reviewing a table and changing these limits each require separate permissions.
+
+| Setting | Default | Range on this form |
+| --- | ---: | ---: |
+| Rows | 500 | 1–2,000 |
+| Columns | 32 | 1–64 |
+| Width of each field in bytes | 254 | 1–254 |
+| Uncompressed DBF size in bytes | 1,048,576 | 65–4,194,304 |
+
+The size limit includes the header. A header with one field needs at least
+65 bytes. Each column counts even when the author excludes it from the draft.
+Authors can inspect field names before the row check. Drafting counts every
+record, including records marked as deleted. Deleted records stay out of the
+saved table. A file that exceeds a limit is rejected in full. These settings
+leave existing tables, scanner policy and package upload limits unchanged.
+
+The form uses the existing `visualizations.attribute_table.settings`
+configuration. A site override makes that setting read-only. If an existing
+stored value is outside the form's range, leave its input blank to keep it or
+enter a new value within the range. The reader continues to enforce the
+dBASE field width limit of 254 bytes even if an override specifies more.
+
 ## Publish once and reuse
 
 1. Under **Structure → Media types**, add a type named Visualization.

@@ -3,6 +3,7 @@ type: module
 description: 'Reuse approved visualizations in Media and find blocks placed with Layout Builder.'
 package: Media
 core_version_requirement: ^10.3 || ^11
+configure: visualizations.attribute_table.settings
 dependencies:
   - drupal:layout_builder
   - drupal:media
