@@ -54,3 +54,16 @@ vheader
 longtask
 networkidle
 vdbf
+CHECKCONS
+glsl
+libzip
+OPSYS
+RDONLY
+ustar
+vcomment
+vdisk
+Vlength
+vlocal
+vstart
+CONNECTTIMEOUT
+HEADERFUNCTION

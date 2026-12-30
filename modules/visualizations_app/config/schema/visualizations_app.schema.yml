@@ -1,0 +1,19 @@
+visualizations_app.settings:
+  type: config_object
+  label: 'Interactive applications'
+  mapping:
+    enabled:
+      type: boolean
+      label: 'Allow visitors to open approved applications'
+    minutes:
+      type: integer
+      label: 'Minutes to allow package requests'
+    protected:
+      type: boolean
+      label: 'Check each file request against a signed-in session'
+    gate_roles:
+      type: sequence
+      label: 'Additional allowed roles for File Gate'
+      sequence:
+        type: string
+        label: 'Role ID'

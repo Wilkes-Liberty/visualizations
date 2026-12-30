@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_app_mount
+    - media.type.visualizations_app
+id: media.visualizations_app.field_app_mount
+field_name: field_app_mount
+entity_type: media
+bundle: visualizations_app
+label: 'Application path'
+description: 'The original path prefix for applications that use absolute paths.'
+required: false
+translatable: false
+default_value: {}
+default_value_callback: ''
+settings: {}
+field_type: string

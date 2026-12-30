@@ -1,0 +1,4 @@
+enabled: false
+minutes: 15
+protected: false
+gate_roles: []

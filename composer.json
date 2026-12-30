@@ -12,6 +12,9 @@
         "drupal/core": "^10.3 || ^11"
     },
     "suggest": {
+        "drupal/file_gate": "Optional authenticated role checks for protected interactive applications.",
+        "drupal/upload_guard": "Required for interactive applications and private package import.",
+        "ext-zip": "Required to inspect and serve interactive application packages.",
         "drupal/entity_usage": "Check indexed Media embeds and directly attached Paragraphs on the Media placements report.",
         "drupal/paragraphs": "With Entity Usage, verify Media references and embeds in Paragraphs attached to pages."
     }

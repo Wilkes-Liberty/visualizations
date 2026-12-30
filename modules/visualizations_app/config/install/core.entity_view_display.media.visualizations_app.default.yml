@@ -1,0 +1,35 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.media.visualizations_app.field_app_digest
+    - field.field.media.visualizations_app.field_app_entry
+    - field.field.media.visualizations_app.field_app_mount
+    - field.field.media.visualizations_app.field_app_script
+    - field.field.media.visualizations_app.field_app_summary
+    - field.field.media.visualizations_app.field_app_zip
+    - media.type.visualizations_app
+  module:
+    - visualizations_app
+id: media.visualizations_app.default
+targetEntityType: media
+bundle: visualizations_app
+mode: default
+content:
+  field_app_zip:
+    type: visualizations_app
+    label: hidden
+    settings: {}
+    third_party_settings: {}
+    weight: 0
+    region: content
+hidden:
+  name: true
+  created: true
+  thumbnail: true
+  uid: true
+  field_app_summary: true
+  field_app_digest: true
+  field_app_entry: true
+  field_app_mount: true
+  field_app_script: true

@@ -1,0 +1,33 @@
+visualizations_app.settings:
+  path: '/admin/config/media/interactive-applications'
+  defaults:
+    _title: 'Interactive applications'
+    _form: '\Drupal\visualizations_app\Form\Settings'
+  requirements:
+    _permission: 'administer interactive applications'
+
+visualizations_app.launch:
+  path: '/interactive-application/{media}/open'
+  defaults:
+    _controller: '\Drupal\visualizations_app\AppViewer::open'
+  options:
+    no_cache: TRUE
+    parameters:
+      media:
+        type: entity:media
+  requirements:
+    _entity_access: 'media.view'
+    _csrf_request_header_token: 'TRUE'
+    media: '\d+'
+  methods: [POST]
+
+visualizations_app.check:
+  path: '/interactive-application/check'
+  defaults:
+    _controller: '\Drupal\visualizations_app\ReadAccess::check'
+  options:
+    no_cache: TRUE
+  requirements:
+    # The controller validates the private server credential for each read.
+    _access: 'TRUE'
+  methods: [POST]

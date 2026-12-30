@@ -1,0 +1,16 @@
+block.settings.visualizations_app:
+  type: block_settings
+  label: 'Interactive application block'
+  mapping:
+    media_uuid:
+      type: string
+      label: 'Media UUID'
+
+field.formatter.settings.visualizations_app:
+  type: mapping
+  label: 'Interactive application formatter'
+  mapping: {}
+
+field.widget.settings.visualizations_app:
+  type: field.widget.settings.file_generic
+  label: 'Application package upload'

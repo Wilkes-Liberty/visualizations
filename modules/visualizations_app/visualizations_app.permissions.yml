@@ -1,0 +1,12 @@
+review interactive applications:
+  title: 'Review and run uploaded interactive applications'
+  description: 'Inspect and approve packages that contain executable browser code. Grant only to trusted publishers.'
+  restrict access: true
+configure interactive application placements:
+  title: 'Configure interactive application placements'
+administer interactive applications:
+  title: 'Administer interactive applications'
+  restrict access: true
+open protected interactive applications:
+  title: 'Open protected interactive applications'
+  description: 'Open approved applications with a signed-in session and access to the Media item.'

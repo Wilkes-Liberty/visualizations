@@ -1,0 +1,26 @@
+.interactive-application {
+  min-inline-size: 0;
+  margin-block: 1rem;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  overflow-wrap: anywhere;
+  border: 1px solid #9ba7b6;
+  border-radius: 0.5rem;
+}
+.interactive-application > div:first-child {
+  font-size: 1.25em;
+  font-weight: 700;
+}
+.interactive-application iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(24rem, 72vh, 56rem);
+  margin-block: 1rem;
+  border: 0;
+  background: white;
+}
+.interactive-application button {
+  margin-block: 0.75rem;
+}
+.interactive-application [role="status"] {
+  font-size: 0.9em;
+}
