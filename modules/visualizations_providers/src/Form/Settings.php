@@ -126,6 +126,10 @@ final class Settings extends ConfigFormBase {
       '#description' => $this->t('This does not change any content. Confirm each time you approve a report.'),
       '#states' => $form['source']['#states'],
     ];
+    $form['source_url'] = [
+      '#title' => $this->t('Map source link'),
+      '#description' => $this->t('Optional. Link the source credit to a public HTTPS page about the data or its license. Omit credentials, ports, queries and fragments.'),
+    ];
     $form['tiles'] = [
       '#title' => $this->t('Local tile directory'),
       '#description' => $this->t('Use a public path such as /tiles/streets below the site root. Supply local PNG tiles and install the corresponding map library as described in the README.'),
@@ -142,10 +146,10 @@ final class Settings extends ConfigFormBase {
       '#title' => $this->t('Zoom'),
       '#description' => $this->t('Initial map zoom as a whole number from 0 (world) to 18 (street). Example: 12.'),
     ];
-    foreach (['tiles', 'latitude', 'longitude', 'zoom'] as $key) {
+    foreach (['source_url', 'tiles', 'latitude', 'longitude', 'zoom'] as $key) {
       $form[$key]['#states']['visible'][':input[name="kind"]'] = [['value' => 'leaflet'], ['value' => 'maplibre']];
     }
-    foreach (['title', 'attribution', 'unit', 'source', 'tiles', 'latitude', 'longitude', 'zoom'] as $key) {
+    foreach (['title', 'attribution', 'unit', 'source', 'source_url', 'tiles', 'latitude', 'longitude', 'zoom'] as $key) {
       $form[$key] += [
         '#type' => 'textfield',
         '#default_value' => $current[$key] ?? '',
@@ -185,6 +189,10 @@ final class Settings extends ConfigFormBase {
       }
     }
     elseif (isset(PublicItem::MAPS[$item['kind']])) {
+      $source_url = trim($values['source_url'] ?? '');
+      if ($source_url !== '') {
+        $item['source_url'] = $source_url;
+      }
       foreach (['tiles', 'latitude', 'longitude'] as $key) {
         $item[$key] = trim($values[$key]);
       }
@@ -213,6 +221,7 @@ final class Settings extends ConfigFormBase {
       'unit' => $this->t('The Chart unit field must be a short plain-text unit such as km or %. Use at most 255 characters, without angle brackets.'),
       'observations' => $this->t('The Chart data field must list one to 50 distinct categories and values, one per line. Use the format North|10.5.'),
       'source' => $this->t('The Public report URL field must match the selected provider. Remove extra parameters.'),
+      'source_url' => $this->t('Enter a public HTTPS page in Map source link without credentials, a port, a query or a fragment. You can also leave it blank.'),
       'tiles' => $this->t('The Local tile directory field must be a path such as /tiles/streets with one to four directory names containing only letters, numbers, underscores or hyphens.'),
       'latitude' => $this->t('The Latitude field must be a decimal degree from −85 to 85 with up to eight decimal places. Example: 37.7749.'),
       'longitude' => $this->t('The Longitude field must be a decimal degree from −180 to 180 with up to eight decimal places. Example: −122.4194.'),

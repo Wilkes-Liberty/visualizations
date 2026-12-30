@@ -19,7 +19,7 @@ abstract class LifecycleVisualization extends BlockBase implements ContainerFact
   /**
    * Constructs the example provider.
    */
-  public function __construct(
+  final public function __construct(
     array $configuration,
     $plugin_id,
     $plugin_definition,

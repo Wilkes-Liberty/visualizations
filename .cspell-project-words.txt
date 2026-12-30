@@ -45,3 +45,12 @@ Utilisez
 Valeur
 webgl
 wilkesliberty
+cversion
+cyear
+cmonth
+cday
+vcount
+vheader
+longtask
+networkidle
+vdbf

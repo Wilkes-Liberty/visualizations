@@ -10,10 +10,12 @@
 declare(strict_types=1);
 
 use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\layout_builder\Entity\LayoutBuilderEntityViewDisplay;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
+use Drupal\layout_builder\SectionListInterface;
 use Drupal\media\Entity\Media;
 use Drupal\media\Entity\MediaType;
 use Drupal\node\Entity\Node;
@@ -21,14 +23,16 @@ use Drupal\node\Entity\NodeType;
 use Drupal\user\Entity\Role;
 use Drupal\visualizations_providers\PublicItem;
 
+if (!ConfigurableLanguage::load('fr')) {
+  ConfigurableLanguage::createFromLangcode('fr')->save();
+  // A first translation enables URL processors on the next container build.
+  \Drupal::service('kernel')->rebuildContainer();
+}
+
 $entity = \Drupal::entityTypeManager();
 $config = \Drupal::configFactory();
 $uuid = \Drupal::service('uuid');
 $modules = \Drupal::moduleHandler();
-
-if (!ConfigurableLanguage::load('fr')) {
-  ConfigurableLanguage::createFromLangcode('fr')->save();
-}
 $config->getEditable('language.negotiation')
   ->set('url.prefixes.en', 'en')
   ->set('url.prefixes.fr', 'fr')
@@ -73,13 +77,20 @@ if (!$entity->getStorage('media_type')->load('visualization')) {
   $source->setConfiguration(['source_field' => $created->getName()] + $source->getConfiguration());
   $type->set('source_configuration', $source->getConfiguration());
   $type->save();
-  $created->getFieldStorageDefinition()->save();
+  $storage = $created->getFieldStorageDefinition();
+  if (!$storage instanceof FieldStorageConfig) {
+    throw new RuntimeException('The visualization source requires configurable field storage.');
+  }
+  $storage->save();
   $created->save();
 }
 $type = MediaType::load('visualization');
 $source_field = $type->getSource()->getConfiguration()['source_field'];
 $field = FieldConfig::loadByName('media', 'visualization', $source_field);
-if ($field && !$field->isTranslatable()) {
+if (!$field instanceof FieldConfig) {
+  throw new RuntimeException('The visualization source field is missing.');
+}
+if (!$field->isTranslatable()) {
   $field->setTranslatable(TRUE)->save();
 }
 if ($modules->moduleExists('content_translation')) {
@@ -127,6 +138,7 @@ $map = [
   'title' => 'Districts',
   'attribution' => 'Public domain',
   'approved' => TRUE,
+  'source_url' => 'https://example.org/districts',
   'tiles' => '/tiles/districts',
   'latitude' => '45.6',
   'longitude' => '-120.6',
@@ -183,6 +195,9 @@ $place = static function (string $title, array $components, string $langcode = '
 };
 
 $routes = [];
+if ($modules->moduleExists('visualizations_lifecycle_test')) {
+  $routes['replacements'] = \Drupal::urlGenerator()->generateFromRoute('visualizations_lifecycle_test.ajax');
+}
 $routes['trail'] = $place('Trail guide', [
   ['id' => 'system_powered_by_block'],
 ])->toUrl()->toString();
@@ -201,6 +216,12 @@ if ($modules->moduleExists('visualizations_providers')) {
       'alternative' => 'District boundaries in the survey area.',
     ],
   ])->toUrl()->toString();
+  $repeat = [
+    'id' => 'public_visualization',
+    'item' => 'districts',
+    'alternative' => 'District boundaries in the survey area.',
+  ];
+  $routes['repeated'] = $place('Repeated map', [$repeat, $repeat])->toUrl()->toString();
   $routes['maplibre'] = $place('MapLibre page', [
     [
       'id' => 'public_visualization',
@@ -229,7 +250,11 @@ if ($modules->moduleExists('visualizations_providers')) {
   ]);
   $routes['mixed'] = $mixed->toUrl()->toString();
   if (!$mixed->hasTranslation('fr')) {
-    $section = $mixed->get('layout_builder__layout')->getSection(0);
+    $layout = $mixed->get('layout_builder__layout');
+    if (!$layout instanceof SectionListInterface) {
+      throw new RuntimeException('The translated page requires a layout.');
+    }
+    $section = $layout->getSection(0);
     $mixed->addTranslation('fr', [
       'title' => 'Cartes mixtes',
       'status' => 1,
@@ -237,6 +262,9 @@ if ($modules->moduleExists('visualizations_providers')) {
     ])->save();
   }
   $routes['mixed_fr'] = $mixed->toUrl('canonical', ['language' => ConfigurableLanguage::load('fr')])->toString();
+  if (!str_starts_with($routes['mixed_fr'], '/fr/')) {
+    throw new RuntimeException('The French fixture URL must use the configured language prefix.');
+  }
 }
 file_put_contents(\Drupal::root() . '/sites/default/files/playwright-routes.json', json_encode($routes, JSON_PRETTY_PRINT) . "\n");
 

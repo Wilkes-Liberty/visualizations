@@ -6,6 +6,7 @@ use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Link;
 use Drupal\Core\Url;
 use Drupal\visualizations\Catalog;
+use Drupal\visualizations\ModelAuthoring;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -16,13 +17,16 @@ final class Library extends ControllerBase {
   /**
    * Constructs the library.
    */
-  public function __construct(private readonly Catalog $catalog) {}
+  public function __construct(
+    private readonly Catalog $catalog,
+    private readonly ModelAuthoring $models,
+  ) {}
 
   /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): static {
-    return new self($container->get('visualizations.catalog'));
+    return new self($container->get('visualizations.catalog'), $container->get('visualizations.model_authoring'));
   }
 
   /**
@@ -30,10 +34,13 @@ final class Library extends ControllerBase {
    */
   public function build(): array {
     $build['#cache']['max-age'] = 0;
-    $build['intro'] = ['#plain_text' => $this->t('Choose an approved item when editing a @field field or creating media. Use @placements to find blocks in individual page layouts.', [
-      '@field' => $this->t('Visualization'),
-      '@placements' => $this->t('Placements'),
-    ])];
+    $build['intro'] = [
+      '#plain_text' => $this->t('Choose an approved item when editing a @field field or creating media. Use @placements to find blocks in individual page layouts.', [
+        '@field' => $this->t('Visualization'),
+        '@placements' => $this->t('Placements'),
+      ]),
+    ];
+    $build['model_choices'] = $this->models->choices();
     $providers = $this->catalog->providers();
     if (!$providers) {
       $build['help'] = ['#markup' => $this->t('<p>No providers are available. Enable a compatible module such as ArcGIS, then approve items in its settings.</p>')];

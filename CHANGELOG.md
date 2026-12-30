@@ -1,5 +1,20 @@
 # Visualizations changes
 
+## Unreleased
+
+Run database updates after upgrading. Sites that installed an early alpha
+could have settings for attribute tables without the storage needed to
+save them. The update creates missing storage and preserves existing
+settings and drafts.
+
+Editors with permission to create 3D media can follow links from the
+visualization library and the package import form when the optional
+[3D Models](https://www.drupal.org/project/models_3d) tools are available.
+The package form also fits narrow screens.
+
+Map reviewers can link the source credit to a public HTTPS page. Both map
+engines keep this link available alongside the text alternative.
+
 ## 1.0.0-beta2
 
 Released 2026-12-29.

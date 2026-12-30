@@ -106,6 +106,8 @@ rehearse() {
     log "FAIL: $tag did not bootstrap after updatedb"
     return 1
   fi
+  # A successful bootstrap alone does not prove the new table exists.
+  drush php:eval '$storage = \Drupal::entityTypeManager()->getStorage("visualization_attribute_table"); $storage->getQuery()->accessCheck(FALSE)->count()->execute();'
   drush config:export -y --destination="$WORK/config/sync"
   drush config:import -y --source="$WORK/config/sync"
   before=$(drush config:status --format=string 2>/dev/null || true)

@@ -12,6 +12,9 @@ empty catalog. Install only the libraries needed for the maps you publish.
 2. Open **Configuration → Media → Public charts, maps and reports**. Choose
    a stable machine name, a provider, a descriptive title and a plain text
    source credit. Record the data owner, collection date and reuse terms.
+   For maps, use **Map source link** to link the credit to a public HTTPS
+   page about the layer or its license. The link remains available if the
+   map cannot load. Leave it blank to show a plain text credit.
 3. Enter the provider details below. Verify publication rights, privacy,
    accessibility and licensing before selecting the approval checkbox.
    Save and check **Content → Visualizations → Library**.
@@ -153,12 +156,37 @@ requests before and after activation and confirm both opening and closing
 with the keyboard. Withdraw the item and verify existing placements again
 after caching.
 
+### Reproduce the browser measurements
+
+From the project root on a disposable checkout, run
+`tests/harness/prepare-lab.sh d11 --install-site`, then
+`tests/harness/serve.sh d11`. In a second terminal, run
+`tests/harness/record-lifecycle.sh d11` from the same directory.
+Set `RECORD_OUTPUT` to choose where to save the JSON file. Set
+`PLAYWRIGHT_EXECUTABLE_PATH` to use a local Chromium executable.
+Use the same browser, local map libraries and server settings for comparisons.
+
+The fixture uses one local district layer for both map engines, with the same
+description and source link. The recorder visits an empty page, one map, a
+repeated map, mixed maps and an AJAX form. Each page starts in
+a new browser context and loads twice to compare cold and warm requests.
+It opens and closes the maps five times. On the form it replaces one
+placement, removes another and reattaches it five times. The test fails
+if resources remain active or the empty page requests a viewer.
+
+Compare the resource counts, transferred bytes including the document,
+long task durations and layout shifts before and after the cycles. A
+missing observation API produces a null value. The heap difference compares
+two forced garbage collections within one document. It includes loaded
+libraries and other page state, so a positive difference alone does not
+establish a leak. Recheck unusual changes under the same conditions.
+
 ## Approved metadata and individual review
 
 The optional **Read approved visualization data** permission controls
 `GET /visualizations/public/{id}`. The response contains kind, title and
 attribution. A chart includes unit and rows, a map includes the local tile
-directory and initial coordinates and zoom, and a hosted report includes
+directory, initial coordinates, zoom and optional source link. A hosted report includes
 only its approved source URL. Render labels as text. Supply the surrounding
 placement's text alternative and require visitor activation for maps and
 reports. Never treat an API read as consent. Withdrawal invalidates the

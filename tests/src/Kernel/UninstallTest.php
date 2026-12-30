@@ -97,7 +97,8 @@ final class UninstallTest extends MediaKernelTestBase {
       $this->container->get(FieldPurger::class)->purgeBatch(50);
     }
     else {
-      field_purge_batch(50);
+      // On earlier versions the Field module purges deleted fields on cron.
+      $this->container->get('module_handler')->invoke('field', 'cron');
     }
 
     $installer = $this->container->get('module_installer');

@@ -46,5 +46,9 @@
   {% else %}
     <p>{{ 'The interactive map is unavailable.'|t }}</p>
   {% endif %}
-  <p>{{ 'Source'|t }}: {{ item.attribution }}</p>
+  {% if item.kind in ['leaflet', 'maplibre'] and item.source_url %}
+    <p>{{ 'Source'|t }}: <a href="{{ item.source_url }}" rel="noreferrer">{{ item.attribution }}</a></p>
+  {% else %}
+    <p>{{ 'Source'|t }}: {{ item.attribution }}</p>
+  {% endif %}
 </figure>

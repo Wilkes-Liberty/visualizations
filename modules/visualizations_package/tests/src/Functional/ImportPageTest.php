@@ -79,6 +79,8 @@ final class ImportPageTest extends BrowserTestBase {
     $this->clickLink('Import a visualization package');
     $assert->statusCodeEquals(200);
     $assert->addressEquals('admin/content/visualizations/import');
+    $assert->linkNotExists('Add a 3D model');
+    $assert->linkNotExists('Assemble a 3D scene');
     $assert->fieldExists('Private ZIP package');
     $assert->pageTextContains('Include one glTF model with local resources or one shapefile');
     $assert->fieldExists('Replace existing package');

@@ -115,7 +115,7 @@ final class LibraryTest extends BrowserTestBase {
     $build = $view();
     $renderer = $this->container->get('renderer');
     $this->assertStringContainsString('Powered by', (string) $renderer->renderRoot($build));
-    $this->container->get('state')->set('visualizations_test.approved', FALSE);
+    $this->container->get('keyvalue')->get('visualizations_test')->set('approved', FALSE);
     Cache::invalidateTags(['visualizations_test:catalog']);
     $build = $view();
     $this->assertStringContainsString('The north trail is closed.', (string) $renderer->renderRoot($build));

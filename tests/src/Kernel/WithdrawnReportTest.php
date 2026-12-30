@@ -280,7 +280,7 @@ final class WithdrawnReportTest extends KernelTestBase {
     ));
     $this->node('Visible layout reference', ['layout_builder__layout' => [['section' => $section]]]);
 
-    $this->container->get('state')->set('visualizations_test.approved', FALSE);
+    $this->container->get('keyvalue')->get('visualizations_test')->set('approved', FALSE);
 
     $html = $this->mediaReport(['withdrawn' => '1']);
     $this->assertStringContainsString('Visible English reference', $html);

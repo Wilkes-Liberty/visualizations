@@ -195,7 +195,7 @@ final class MediaReuseTest extends MediaKernelTestBase {
       'contexts' => $this->container->getParameter('renderer.config')['required_cache_contexts'],
     ];
     $this->assertNotFalse($this->container->get('render_cache')->get($keys));
-    $this->container->get('state')->set('visualizations_test.approved', FALSE);
+    $this->container->get('keyvalue')->get('visualizations_test')->set('approved', FALSE);
     Cache::invalidateTags(['visualizations_test:catalog']);
     $this->assertFalse($this->container->get('render_cache')->get($keys));
     $languages = $this->container->get('language_manager');
@@ -216,7 +216,7 @@ final class MediaReuseTest extends MediaKernelTestBase {
         $this->assertContains('visualizations_test:catalog', $cache['tags']);
       }
     }
-    $this->container->get('state')->set('visualizations_test.approved', TRUE);
+    $this->container->get('keyvalue')->get('visualizations_test')->set('approved', TRUE);
     Cache::invalidateTags(['visualizations_test:catalog']);
     $this->assertStringContainsString('Powered by', $this->renderPlacement($first)[0]);
     $this->assertSame(['immediate', 'request', 'request'], $loads);
@@ -340,7 +340,7 @@ final class MediaReuseTest extends MediaKernelTestBase {
     $frenchHtml = (string) $this->container->get('renderer')->renderRoot($frenchPage);
     $this->assertStringNotContainsString('Brouillon privé.', $frenchHtml);
 
-    $this->container->get('state')->set('visualizations_test.approved', FALSE);
+    $this->container->get('keyvalue')->get('visualizations_test')->set('approved', FALSE);
     Cache::invalidateTags(['visualizations_test:catalog']);
     $this->assertStringContainsString('North trail closed.', $this->renderPlacement($layout)[0]);
     $this->assertStringNotContainsString('Powered by', $this->renderPlacement($layout)[0]);

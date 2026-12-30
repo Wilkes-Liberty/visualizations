@@ -4,4 +4,5 @@ visualizations_lifecycle_test.ajax:
     _form: '\Drupal\visualizations_lifecycle_test\Form\AjaxPlacements'
     _title: 'Lifecycle AJAX placements'
   requirements:
+    # Public so anonymous visitors can exercise the disposable test form.
     _access: 'TRUE'

@@ -175,13 +175,15 @@
         if (trigger !== 'unload') {
           return;
         }
-        once.remove(id, targets(selector, context), context).forEach((element) => {
-          const dispose = instances.get(element);
-          if (dispose) {
-            dispose();
-            instances.delete(element);
-          }
-        });
+        once
+          .remove(id, targets(selector, context), context)
+          .forEach((element) => {
+            const dispose = instances.get(element);
+            if (dispose) {
+              dispose();
+              instances.delete(element);
+            }
+          });
       },
     };
   };

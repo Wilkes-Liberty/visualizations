@@ -8,6 +8,20 @@ work without loading a viewer or contacting an external provider.
 For more options, see the guides to [charts, maps and external reports](modules/visualizations_providers/README.md)
 and [reviewing private ZIP uploads](modules/visualizations_package/README.md).
 
+## Which editor should I use for 3D models?
+
+[3D Models](https://www.drupal.org/project/models_3d) can run independently.
+If your installation includes its optional Media editors, use **Content →
+Media → Add media**. Choose **3D model** to reuse a single public file.
+Choose **3D scene** to combine OBJ or STL parts from a ZIP or published
+Media. A scene requires private storage and a working
+[Upload Guard](https://www.drupal.org/project/upload_guard) scanner.
+
+The library and package import page link to each editor you can use. If an
+editor is missing, check that the corresponding module and Media type are
+enabled and that you can create that type. You also need **Import and assemble 3D
+scenes** for the scene editor.
+
 ## Setup guide
 
 With core Help enabled, open **Help → Setting up a visualization library**

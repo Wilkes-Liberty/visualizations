@@ -11,6 +11,26 @@ variables:
   _AUTORUN_PREVIOUS_MAJOR: 'all'
   CORE_PREVIOUS_PHP_MIN: '8.3'
 
+# Exercise both optional editor forms on each core line. These sources
+# belong to the test site alone and add no runtime dependencies.
+phpunit:
+  before_script:
+    - |
+      install_test_project() {
+        project=$1
+        revision=$2
+        target="$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib/$project"
+        test ! -e "$target"
+        git init --quiet "$target"
+        git -C "$target" fetch --quiet --depth=1 "https://git.drupalcode.org/project/$project.git" "$revision"
+        git -C "$target" checkout --quiet --detach "$revision"
+        test -f "$target/$project.info.yml"
+      }
+      install_test_project upload_guard 99b71c7e14b99bbb79e71128bdf0edfac9cb4916
+      install_test_project models_3d 347aed04e203a934f6cad4dcaeb62cfdb75b913d
+      test -f "$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib/models_3d/modules/models_3d_library/models_3d_library.info.yml"
+      test -f "$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib/models_3d/modules/models_3d_scene/models_3d_scene.info.yml"
+
 # Supply pinned sources to static analysis only. Keep the site independent
 # of optional providers and avoid executing provider installation scripts.
 phpstan:
@@ -49,10 +69,12 @@ phpstan:
       scan_project upload_guard 63f566c61d8e01ab9f445c024b54fc5c4ea4d289
       scan_project clamav 2e99961314b1d8cbd02ddd5114c30934d3413c50
       scan_project entity_usage e85993928b7c0bde8970660d7926c5ca87754856
-      # The optional audit observer uses the Drupal 11 hook attribute.
+      # On Drupal 10, provide types used only by Drupal 11. Keep these
+      # definitions outside the site and never load them at runtime.
       if test ! -f "$CI_PROJECT_DIR/$_WEB_ROOT/core/lib/Drupal/Core/Hook/Attribute/Hook.php"; then
-        mkdir "$types/hooks"
-        curl -fsSL --retry 3 https://raw.githubusercontent.com/drupal/core/7891edaba1dc6b377d172854002d51ea2d3476e7/lib/Drupal/Core/Hook/Attribute/Hook.php -o "$types/hooks/Hook.php"
-        curl -fsSL --retry 3 https://raw.githubusercontent.com/drupal/core/7891edaba1dc6b377d172854002d51ea2d3476e7/lib/Drupal/Core/Hook/Attribute/LegacyHook.php -o "$types/hooks/LegacyHook.php"
-        printf '    - %s/hooks\n' "$types" >> phpstan.neon
+        mkdir "$types/core-types"
+        for name in Hook/Attribute/Hook Hook/Attribute/LegacyHook Entity/Attribute/ContentEntityType Extension/InstallRequirementsInterface Extension/Requirement/RequirementSeverity; do
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/drupal/core/7891edaba1dc6b377d172854002d51ea2d3476e7/lib/Drupal/Core/$name.php" -o "$types/core-types/${name##*/}.php"
+        done
+        printf '    - %s/core-types\n' "$types" >> phpstan.neon
       fi

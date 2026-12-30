@@ -4,6 +4,14 @@ This optional module reviews a private ZIP before an editor creates or
 replaces a moderated Media draft. It does not upload a dataset to a portal,
 publish Media or grant access to a file.
 
+## Choosing a workflow
+
+Use this importer for a glTF package or a shapefile. For OBJ or STL parts,
+choose **Assemble a 3D scene** if your site offers that link. For a single
+public model, choose **Add a 3D model**. These links open optional Media
+editors from [3D Models](https://www.drupal.org/project/models_3d). You can
+also reach them through **Content → Media → Add media**.
+
 ## Prepare a site
 
 1. Configure private storage outside the public web root, a PHP temporary
@@ -82,3 +90,18 @@ Confirmation checks the stored editor account and current revision again
 after scanning. If the account is blocked, a role is removed, or the review
 expires before the draft is saved, the import stops. Start a new review
 after resolving the access or timing issue. Published files stay in place.
+
+## Verify the optional editor links
+
+In a disposable Drupal test site, install the code for
+[3D Models](https://www.drupal.org/project/models_3d) with its Library and
+Scenes modules and [Upload Guard](https://www.drupal.org/project/upload_guard).
+Copy `tests/integration/SceneLinksTest.php` into this module’s
+`tests/src/Functional` directory and run PHPUnit with `--filter SceneLinksTest`.
+The test checks the library and import pages with two permission sets, then
+opens each Media editor and verifies its file picker.
+
+To check keyboard access, copy `tests/integration/SceneKeyboardTest.php`
+into `tests/src/FunctionalJavascript` and run `--filter SceneKeyboardTest`
+with WebDriver. At 320 pixels wide, both pages should fit the viewport.
+Tab moves from the model link to the scene link. Enter opens the scene form.

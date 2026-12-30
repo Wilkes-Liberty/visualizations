@@ -222,7 +222,7 @@ final class WithdrawnFilterTest extends BrowserTestBase {
     $assert->pageTextNotContains('Visible English reference');
     $assert->pageTextNotContains('Second river page');
 
-    $this->container->get('state')->set('visualizations_test.approved', FALSE);
+    $this->container->get('keyvalue')->get('visualizations_test')->set('approved', FALSE);
     $this->drupalGet($path, ['query' => ['withdrawn' => '1']]);
     $assert->linkExists('Visible English reference');
     $assert->linkExists('Second river page');

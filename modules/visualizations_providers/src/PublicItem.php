@@ -60,6 +60,14 @@ final class PublicItem {
 
       case 'leaflet':
       case 'maplibre':
+        if (array_key_exists('source_url', $item)) {
+          $url = $item['source_url'];
+          if (!is_string($url) || strlen($url) > 255 || !filter_var($url, FILTER_VALIDATE_URL)
+            || !str_starts_with($url, 'https://')
+            || array_diff_key(parse_url($url), array_flip(['scheme', 'host', 'path']))) {
+            return 'source_url';
+          }
+        }
         if (!is_string($item['tiles'] ?? NULL) || !preg_match('~^/tiles(?:/[A-Za-z0-9_-]{1,64}){1,4}$~D', $item['tiles'])) {
           return 'tiles';
         }
