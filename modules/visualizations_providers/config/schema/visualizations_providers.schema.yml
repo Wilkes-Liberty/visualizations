@@ -43,6 +43,9 @@ visualizations_providers.settings:
                 value:
                   type: string
                   label: 'Value'
+          source_url:
+            type: uri
+            label: 'Map source link'
           tiles:
             type: string
             label: 'Local tile directory'

@@ -138,6 +138,7 @@ $map = [
   'title' => 'Districts',
   'attribution' => 'Public domain',
   'approved' => TRUE,
+  'source_url' => 'https://example.org/districts',
   'tiles' => '/tiles/districts',
   'latitude' => '45.6',
   'longitude' => '-120.6',
@@ -194,6 +195,9 @@ $place = static function (string $title, array $components, string $langcode = '
 };
 
 $routes = [];
+if ($modules->moduleExists('visualizations_lifecycle_test')) {
+  $routes['replacements'] = \Drupal::urlGenerator()->generateFromRoute('visualizations_lifecycle_test.ajax');
+}
 $routes['trail'] = $place('Trail guide', [
   ['id' => 'system_powered_by_block'],
 ])->toUrl()->toString();
@@ -212,6 +216,12 @@ if ($modules->moduleExists('visualizations_providers')) {
       'alternative' => 'District boundaries in the survey area.',
     ],
   ])->toUrl()->toString();
+  $repeat = [
+    'id' => 'public_visualization',
+    'item' => 'districts',
+    'alternative' => 'District boundaries in the survey area.',
+  ];
+  $routes['repeated'] = $place('Repeated map', [$repeat, $repeat])->toUrl()->toString();
   $routes['maplibre'] = $place('MapLibre page', [
     [
       'id' => 'public_visualization',

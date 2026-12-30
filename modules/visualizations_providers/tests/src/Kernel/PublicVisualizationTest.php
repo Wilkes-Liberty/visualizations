@@ -53,6 +53,7 @@ final class PublicVisualizationTest extends KernelTestBase {
    */
   private const MAP = [
     'kind' => 'leaflet',
+    'source_url' => 'https://example.org/districts',
     'title' => 'Districts',
     'attribution' => 'Public domain',
     'approved' => TRUE,
@@ -84,6 +85,7 @@ final class PublicVisualizationTest extends KernelTestBase {
     $this->assertSame('leaflet', $data['kind']);
     $this->assertSame('/tiles/districts', $data['tiles']);
     $this->assertArrayNotHasKey('source', $data);
+    $this->assertSame('https://example.org/districts', $data['source_url']);
     $this->assertContains('config:visualizations_providers.settings', $response->getCacheableMetadata()->getCacheTags());
     $settings->set('items.districts.approved', FALSE)->save();
     $this->assertSame(404, $controller->get('districts')->getStatusCode());
@@ -190,6 +192,13 @@ final class PublicVisualizationTest extends KernelTestBase {
       $this->assertFalse(PublicItem::approved('walk', $override + self::CHART));
     }
     foreach ([
+      ['source_url' => 'http://example.org/'],
+      ['source_url' => 'https://example.org/districts?key=secret'],
+      ['source_url' => 'https://example.org/#token'],
+      ['source_url' => 'https://editor@example.org/'],
+      ['source_url' => 'https://example.org:8443/'],
+      ['source_url' => 'javascript:void(0)'],
+      ['source_url' => NULL],
       ['tiles' => '//example.org/tiles'],
       ['tiles' => '/tiles/../secret'],
       ['tiles' => '/tiles/base?token=value'],
@@ -207,6 +216,7 @@ final class PublicVisualizationTest extends KernelTestBase {
       $this->assertSame($kind, $build['viewer']['#item']['kind']);
       $html = (string) $this->container->get('renderer')->renderRoot($build);
       $this->assertStringContainsString('Districts.', $html);
+      $this->assertStringContainsString('<a href="https://example.org/districts" rel="noreferrer">Public domain</a>', $html);
       $this->assertStringNotContainsString('<script', $html);
       if (!isset($build['viewer']['#attached']['library'])) {
         $this->assertStringContainsString('interactive map is unavailable', $html);

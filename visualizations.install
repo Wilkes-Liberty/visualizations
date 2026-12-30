@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Installs attribute table bounds for existing sites.
+ * Installs attribute table storage and settings for existing sites.
  */
 
 /**
@@ -19,4 +19,17 @@ function visualizations_update_10001(): void {
     ->set('max_field_length', 254)
     ->set('max_file_bytes', 1048576)
     ->save(TRUE);
+}
+
+/**
+ * Installs missing attribute table storage on upgraded sites.
+ */
+function visualizations_update_10002(): void {
+  // Sites installed at beta2 already have storage and may contain drafts.
+  // Earlier sites could have run 10001, which only installed configuration.
+  $updates = \Drupal::entityDefinitionUpdateManager();
+  $id = 'visualization_attribute_table';
+  if (!$updates->getEntityType($id)) {
+    $updates->installEntityType(\Drupal::entityTypeManager()->getDefinition($id));
+  }
 }

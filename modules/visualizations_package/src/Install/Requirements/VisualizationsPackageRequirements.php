@@ -16,8 +16,7 @@ final class VisualizationsPackageRequirements implements InstallRequirementsInte
    * {@inheritdoc}
    */
   public static function getRequirements(): array {
-    // Drupal's pre-install loader require_once's only this file. Sibling
-    // classes under src/ are not on the classloader yet (DEV-2464).
+    // Drupal loads this file before it can autoload the module's other classes.
     $file = dirname(__DIR__, 2) . '/PackageRequirements.php';
     if (!class_exists(PackageRequirements::class, FALSE) && is_file($file)) {
       require_once $file;

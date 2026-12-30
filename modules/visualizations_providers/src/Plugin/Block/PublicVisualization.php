@@ -110,7 +110,7 @@ final class PublicVisualization extends BlockBase implements ContainerFactoryPlu
   /**
    * Projects only the settings needed for the selected provider.
    *
-   * @return array{kind: 'chart', title: string, attribution: string, unit: string, rows: array}|array{kind: 'leaflet'|'maplibre', title: string, attribution: string, tiles: string, latitude: string, longitude: string, zoom: int}|array{kind: 'tableau'|'powerbi', title: string, attribution: string, source: string}|null
+   * @return array{kind: 'chart', title: string, attribution: string, unit: string, rows: array}|array{kind: 'leaflet'|'maplibre', title: string, attribution: string, tiles: string, source_url?: string, latitude: string, longitude: string, zoom: int}|array{kind: 'tableau'|'powerbi', title: string, attribution: string, source: string}|null
    *   Public fields for the item, or NULL if unavailable.
    */
   public function publicData(): ?array {
@@ -129,7 +129,7 @@ final class PublicVisualization extends BlockBase implements ContainerFactoryPlu
       return $data;
     }
     if (isset(PublicItem::MAPS[$item['kind']])) {
-      return $data + array_intersect_key($item, array_flip(['latitude', 'longitude', 'tiles', 'zoom']));
+      return $data + array_intersect_key($item, array_flip(['latitude', 'longitude', 'tiles', 'zoom', 'source_url']));
     }
     return $data + ['source' => $item['source']];
   }

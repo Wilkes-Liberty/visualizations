@@ -100,7 +100,10 @@ if test "$INSTALL_SITE" -eq 1; then
     --db-url="sqlite://localhost/sites/default/files/lab.sqlite" \
     --account-name=admin --account-pass=admin --account-mail=admin@example.com \
     --site-name="Visualizations lab" -y
-  vendor/bin/drush en visualizations visualizations_providers locale language content_translation -y
+  # Expose the AJAX fixture only in this isolated test installation.
+  mkdir -p web/modules/custom
+  ln -sfn "$ROOT/tests/modules/visualizations_lifecycle_test" web/modules/custom/visualizations_lifecycle_test
+  vendor/bin/drush en visualizations visualizations_providers visualizations_lifecycle_test locale language content_translation -y
   for extra in visualizations_package visualizations_mcp visualizations_audit_chain charts entity_usage paragraphs; do
     vendor/bin/drush en "$extra" -y || echo "WARN: could not enable $extra" >&2
   done

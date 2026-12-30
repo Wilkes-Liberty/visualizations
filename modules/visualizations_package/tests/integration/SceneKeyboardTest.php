@@ -6,6 +6,7 @@ namespace Drupal\Tests\visualizations_package\FunctionalJavascript;
 
 use Drupal\FunctionalJavascriptTests\DrupalSelenium2Driver;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
+use Drupal\FunctionalJavascriptTests\WebDriverWebAssert;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -50,19 +51,20 @@ final class SceneKeyboardTest extends WebDriverTestBase {
     $browser = $this->getSession()->getDriver();
     $this->assertInstanceOf(DrupalSelenium2Driver::class, $browser);
     $driver = $browser->getWebDriverSession();
+    $assert = new WebDriverWebAssert($this->getSession(), $this->baseUrl);
     foreach (['library', 'import'] as $page) {
       $this->drupalGet('admin/content/visualizations/' . $page);
-      $this->assertSession()->linkExists('Add a 3D model');
-      $this->assertSession()->linkExists('Assemble a 3D scene');
+      $assert->linkExists('Add a 3D model');
+      $assert->linkExists('Assemble a 3D scene');
       $this->assertJsCondition('document.documentElement.scrollWidth <= document.documentElement.clientWidth');
       $driver->element('css selector', 'a[href$="/media/add/model"]')
         ->postValue(['text' => "\u{E004}", 'value' => ["\u{E004}"]]);
       $this->assertJsCondition('document.activeElement === document.querySelector(\'a[href$="/media/add/model_scene"]\')');
       $driver->element('css selector', 'a[href$="/media/add/model_scene"]')
         ->postValue(['text' => "\u{E007}", 'value' => ["\u{E007}"]]);
-      $this->assertSession()->waitForElement('css', 'input[type="file"]');
-      $this->assertSession()->addressEquals('media/add/model_scene');
-      $this->assertSession()->elementExists('css', 'input[type="file"]');
+      $assert->waitForElement('css', 'input[type="file"]');
+      $assert->addressEquals('media/add/model_scene');
+      $assert->elementExists('css', 'input[type="file"]');
     }
   }
 

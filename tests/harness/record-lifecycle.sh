@@ -25,7 +25,7 @@ if test ! -d node_modules; then
   npm install
 fi
 
-if ! command -v google-chrome >/dev/null 2>&1; then
+if test -z "${PLAYWRIGHT_CHANNEL:-}${PLAYWRIGHT_EXECUTABLE_PATH:-}"; then
   npx playwright install chromium
 fi
 

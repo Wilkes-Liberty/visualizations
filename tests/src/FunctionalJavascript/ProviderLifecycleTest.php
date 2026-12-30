@@ -6,6 +6,7 @@ namespace Drupal\Tests\visualizations\FunctionalJavascript;
 
 use Drupal\FunctionalJavascriptTests\DrupalSelenium2Driver;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
+use Drupal\FunctionalJavascriptTests\WebDriverWebAssert;
 use Drupal\layout_builder\Entity\LayoutBuilderEntityViewDisplay;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
@@ -62,7 +63,7 @@ final class ProviderLifecycleTest extends WebDriverTestBase {
       $this->component('lifecycle_beta', 'Beta summary.', 'immediate'),
     ]);
     $this->drupalGet($node->toUrl());
-    $assert = $this->assertSession();
+    $assert = new WebDriverWebAssert($this->getSession(), $this->baseUrl);
     $assert->waitForButton('Open Alpha view');
     $assert->pageTextContains('Alpha summary.');
     $this->assertSame(1, $this->resourceCount('alpha.js'));
@@ -88,7 +89,7 @@ final class ProviderLifecycleTest extends WebDriverTestBase {
    */
   public function testAjaxReplaceRemoveAndReattach(): void {
     $this->drupalGet('visualizations-lifecycle-test/ajax');
-    $assert = $this->assertSession();
+    $assert = new WebDriverWebAssert($this->getSession(), $this->baseUrl);
     $assert->waitForButton('Open Alpha view');
     $assert->waitForButton('Open Beta view');
     $this->getSession()->getPage()->pressButton('Open Alpha view');
@@ -140,7 +141,7 @@ final class ProviderLifecycleTest extends WebDriverTestBase {
       $this->component('lifecycle_alpha', 'Use this summary.', 'request'),
     ]);
     $this->drupalGet($node->toUrl());
-    $assert = $this->assertSession();
+    $assert = new WebDriverWebAssert($this->getSession(), $this->baseUrl);
     $button = $assert->waitForButton('Open Alpha view');
     $this->assertNotNull($button);
     $button->click();
