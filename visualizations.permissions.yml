@@ -11,3 +11,8 @@ review visualization attribute tables:
   title: 'Review visualization attribute tables'
   description: 'View unpublished attribute tables and manage their publication. Creating a table still cannot publish it automatically.'
   restrict access: true
+
+administer visualization attribute table limits:
+  title: 'Administer visualization attribute table limits'
+  description: 'Set the size and complexity limits for new drafts from scanned dBASE files.'
+  restrict access: true

@@ -52,3 +52,11 @@ entity.visualization_attribute_table.collection:
     _title: 'Visualization attribute tables'
   requirements:
     _permission: 'review visualization attribute tables'
+
+visualizations.attribute_table.settings:
+  path: '/admin/config/media/visualizations/attribute-tables'
+  defaults:
+    _form: '\Drupal\visualizations\Form\AttributeTableSettingsForm'
+    _title: 'Visualization attribute table limits'
+  requirements:
+    _permission: 'administer visualization attribute table limits'

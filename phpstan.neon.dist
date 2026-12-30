@@ -10,10 +10,10 @@ parameters:
     - tests/harness
     - tests/playwright
   ignoreErrors:
-    # Drupal 10 runs PHPUnit 9, which predates the process isolation attribute.
+    # Drupal 10 runs PHPUnit 9, which predates these PHPUnit attributes.
     -
       identifier: attribute.notFound
-      message: '#PHPUnit.*RunTestsInSeparateProcesses#'
+      message: '#PHPUnit.*(RunTestsInSeparateProcesses|Group)#'
       path: tests/src/Functional/*.php
       reportUnmatched: false
     -

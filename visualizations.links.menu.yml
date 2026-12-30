@@ -3,3 +3,9 @@ visualizations.placements:
   description: 'Browse approved items and find pages using visualization blocks.'
   route_name: visualizations.placements
   parent: system.admin_content
+
+visualizations.attribute_table.settings:
+  title: 'Visualization attribute table limits'
+  description: 'Limit the size of scanned shapefile data used to draft accessible tables.'
+  route_name: visualizations.attribute_table.settings
+  parent: system.admin_config_media
