@@ -1,6 +1,22 @@
 # Visualizations changes
 
-## Unreleased
+## 1.0.0
+
+The first stable release of [Visualizations](https://www.drupal.org/project/visualizations)
+lets editors reuse approved Media and find its placements. Sites can add
+[charts, maps and reports](modules/visualizations_providers/README.md),
+[private package review](modules/visualizations_package/README.md) or
+[interactive applications](modules/visualizations_app/README.md) independently.
+Choose the [access policy](modules/visualizations_app/README.md#choose-the-access-policy)
+before enabling visitor launches.
+
+Run Drupal database updates and clear caches. Check an existing placement
+in each language and confirm that withdrawing approval leaves the text
+alternative available. Keep provider IDs and item keys unchanged so stored
+references continue to work. See the [provider compatibility policy](visualizations.api.php)
+before updating a custom provider.
+
+## 1.0.0-beta5
 
 Trusted publishers can now preview a complete static application and reuse
 it across pages. The optional [Interactive applications module](modules/visualizations_app/README.md)
@@ -9,6 +25,15 @@ requires a separate host, local private files and a working
 Sites can require a live session check for each file and optionally use
 [File Gate](https://www.drupal.org/project/file_gate) for role checks.
 Existing sites keep their current behavior until they opt in.
+
+## 1.0.0-beta4
+
+Administrators can [set limits for attribute table drafts](README.md#set-limits-for-attribute-table-drafts)
+under **Configuration → Media → Visualization attribute table limits**.
+The limits apply to new table drafts. Existing tables and scanner settings
+stay unchanged.
+
+## 1.0.0-beta3
 
 Run database updates after upgrading. Sites that installed an early alpha
 could have settings for attribute tables without the storage needed to

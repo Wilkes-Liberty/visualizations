@@ -8,6 +8,18 @@ work without loading a viewer or contacting an external provider.
 For more options, see the guides to [charts, maps and external reports](modules/visualizations_providers/README.md)
 and [reviewing private ZIP uploads](modules/visualizations_package/README.md).
 
+## Core compatibility and upgrades
+
+Use a supported Drupal 11 release for new sites. The base module still
+declares compatibility with Drupal 10.3 and later 10.x releases for sites
+in transition. [Drupal 10 has reached end of life](https://www.drupal.org/project/drupal/releases/10.6.24).
+A fresh install on that branch can fail dependency resolution.
+
+Back up the database and files, run database updates and rebuild caches.
+Check the placement report and an existing page as a signed-out visitor.
+The optional application host requires separate setup. Leave launches
+disabled until a reviewer has checked the host and the package. See the [change history](CHANGELOG.md).
+
 ## Can I reuse an application with its own navigation?
 
 For a self-contained tour or simulation, the optional
