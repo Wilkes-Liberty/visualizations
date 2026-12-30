@@ -120,8 +120,7 @@
       resize = new Observer(() => {
         if (typeof instance.invalidateSize === 'function') {
           instance.invalidateSize();
-        }
-        else if (typeof instance.resize === 'function') {
+        } else if (typeof instance.resize === 'function') {
           instance.resize();
         }
       });

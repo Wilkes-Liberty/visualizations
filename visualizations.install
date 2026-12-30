@@ -18,7 +18,7 @@ function visualizations_update_10001(): void {
     ->set('max_columns', 32)
     ->set('max_field_length', 254)
     ->set('max_file_bytes', 1048576)
-    ->save(TRUE);
+    ->save();
 }
 
 /**

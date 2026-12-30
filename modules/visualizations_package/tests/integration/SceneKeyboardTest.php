@@ -7,6 +7,8 @@ namespace Drupal\Tests\visualizations_package\FunctionalJavascript;
 use Drupal\FunctionalJavascriptTests\DrupalSelenium2Driver;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\FunctionalJavascriptTests\WebDriverWebAssert;
+use Drupal\models_3d_scene\SceneArchive;
+use Drupal\upload_guard\PackageInspector;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -33,6 +35,17 @@ final class SceneKeyboardTest extends WebDriverTestBase {
    * {@inheritdoc}
    */
   protected $defaultTheme = 'stark';
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    // Drupal also discovers these tests on sites without either integration.
+    if (!class_exists(SceneArchive::class) || !class_exists(PackageInspector::class)) {
+      self::markTestSkipped('Install 3D Model Scenes and Upload Guard to test the optional editor links.');
+    }
+    parent::setUp();
+  }
 
   /**
    * Keyboard users can tab from the single model editor to the scene editor.

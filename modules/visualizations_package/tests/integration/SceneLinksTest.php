@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\visualizations_package\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use Drupal\models_3d_scene\SceneArchive;
+use Drupal\upload_guard\PackageInspector;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -31,6 +33,17 @@ final class SceneLinksTest extends BrowserTestBase {
    * {@inheritdoc}
    */
   protected $defaultTheme = 'stark';
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    // Drupal also discovers these tests on sites without either integration.
+    if (!class_exists(SceneArchive::class) || !class_exists(PackageInspector::class)) {
+      self::markTestSkipped('Install 3D Model Scenes and Upload Guard to test the optional editor links.');
+    }
+    parent::setUp();
+  }
 
   /**
    * Model authoring choices must reflect both Media and scene access.

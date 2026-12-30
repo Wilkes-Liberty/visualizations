@@ -11,6 +11,26 @@ variables:
   _AUTORUN_PREVIOUS_MAJOR: 'all'
   CORE_PREVIOUS_PHP_MIN: '8.3'
 
+# Exercise both optional editor forms on each core line. These sources
+# belong to the test site alone and add no runtime dependencies.
+phpunit:
+  before_script:
+    - |
+      install_test_project() {
+        project=$1
+        revision=$2
+        target="$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib/$project"
+        test ! -e "$target"
+        git init --quiet "$target"
+        git -C "$target" fetch --quiet --depth=1 "https://git.drupalcode.org/project/$project.git" "$revision"
+        git -C "$target" checkout --quiet --detach "$revision"
+        test -f "$target/$project.info.yml"
+      }
+      install_test_project upload_guard 99b71c7e14b99bbb79e71128bdf0edfac9cb4916
+      install_test_project models_3d 347aed04e203a934f6cad4dcaeb62cfdb75b913d
+      test -f "$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib/models_3d/modules/models_3d_library/models_3d_library.info.yml"
+      test -f "$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib/models_3d/modules/models_3d_scene/models_3d_scene.info.yml"
+
 # Supply pinned sources to static analysis only. Keep the site independent
 # of optional providers and avoid executing provider installation scripts.
 phpstan:
